@@ -1,0 +1,297 @@
+I (120130) console: > mostra
+I (120131) console: fonte=sintetica | gerador: 10.0 A -> 34.0 A, inicio 15000 ms, duracao 500 ms, periodo 10000 ms, harmonicas 0/5/0 %, degrau no inicio do quadro | verifica_m2=on eco=off
+I (120842) diag: FSM ciclo (10 s): E4>E5:4801 E5>E6:4548 E5>E7:5 E5>E8:248 E6>E10:4549 E7>E8:1 E7>E10:4 E8>E6:1 E8>E10:248 E10>E4:4801
+I (120843) diag: heap: livre=113308 minimo=32540 maior_bloco=106496 bytes
+I (120850) diag: tempo acq_task (quadro)    479.7 ciclos/s  media    137 us  max    182 us  (max desde o boot 405 us)
+I (120860) diag: tempo tx_scheduler         998.9 ciclos/s  media      3 us  max    189 us  (max desde o boot 240 us)
+I (120870) diag: tempo net_tx_task           17.4 ciclos/s  media   6534 us  max  31765 us  (max desde o boot 33649 us)
+I (120881) diag: tempo conn_manager          10.0 ciclos/s  media   1121 us  max  21892 us  (max desde o boot 66345 us)
+I (120891) diag: tempo cmd_server            10.2 ciclos/s  media    394 us  max   3631 us  (max desde o boot 11284 us)
+I (120902) diag: tempo supervisor             1.0 ciclos/s  media  18327 us  max 152961 us  (max desde o boot 180922 us)
+I (120915) diag: CPU nucleo 0: 22.0 % ocupado (janela de 10.0 s)
+I (120918) diag: CPU nucleo 1: 10.0 % ocupado (janela de 10.0 s)
+I (120924) diag: CPU por tarefa: cmd_server=1.3% conn_manager=0.8% net_tx_task=4.6% acq_task=8.3% tx_scheduler=1.6% wifi=6.5%
+I (120937) diag: vTaskGetRunTimeStats (tarefa, tempo em us, % desde o boot):
+tx_scheduler   	1941977		1%
+supervisor     	1646888		1%
+IDLE1          	108439733		90%
+IDLE0          	95147101		79%
+net_tx_task    	5462043		4%
+acq_task       	9967722		8%
+cmd_server     	1521263		1%
+console        	24904		<1%
+tcpip          	5520471		4%
+eco            	10373		<1%
+conn_manager   	1065581		<1%
+sys_evt        	8976		<1%
+ipc1           	77134		<1%
+wifi           	7504324		6%
+esp_timer      	2363168		1%
+ipc0           	8017		<1%
+Tmr Svc        	129		<1%
+
+I (121041) conn: M2: 39.3 pacotes/s enviados, 207 descartes no periodo (99/2: 1858 no total)
+I (121042) conn: M3: 3.2 pacotes/s enviados, 0 descartes no periodo (99/2: 0 no total)
+I (121046) conn: M4: 2.1 pacotes/s enviados, 0 descartes no periodo (99/2: 0 no total)
+W (121243) conn: M3 desconectado (receptor perdido: 3 s sem pacotes): enviados=34 recebidos=0 descartes 99/1=0 1/1=0 99/2=0 100/12=0
+I (121842) conn: M3 conectado a 10.209.56.76:5300
+W (122244) conn: M4 desconectado (receptor perdido: 3 s sem pacotes): enviados=34 recebidos=0 descartes 99/1=0 1/1=0 99/2=0 100/12=0
+I (122942) conn: M4 conectado a 10.209.56.143:5400
+W (124943) conn: M3 desconectado (receptor perdido: 3 s sem pacotes): enviados=34 recebidos=0 descartes 99/1=0 1/1=0 99/2=0 100/12=0
+I (125542) conn: M3 conectado a 10.209.56.76:5300
+W (126043) conn: M4 desconectado (receptor perdido: 3 s sem pacotes): enviados=34 recebidos=0 descartes 99/1=0 1/1=0 99/2=0 100/12=0
+I (126642) conn: M4 conectado a 10.209.56.143:5400
+I (126841) diag: T2 ev=12 t_us=125729770 E5->E7 DELTA_ACIMA dI=8.99 A I=19.02 A Iref=10.03 A
+I (126842) diag: T2 ev=12 deteccao->send=1784 us (primeiro 99/2 na 5200, tsDeteccao=1796667367537)
+I (126848) diag: T2 ev=12 t_us=125738183 E7->E8 DELTA_CONFIRMADO dI=19.82 A I=29.85 A Iref=10.03 A
+I (126857) diag: T2 ev=12 t_us=126254789 E8->E6 M_ESTAVEIS dI=0.02 A I=10.01 A Iref=10.01 A
+W (128643) conn: M3 desconectado (receptor perdido: 3 s sem pacotes): enviados=82 recebidos=0 descartes 99/1=0 1/1=0 99/2=0 100/12=0
+I (129342) conn: M3 conectado a 10.209.56.76:5300
+W (129744) conn: M4 desconectado (receptor perdido: 3 s sem pacotes): enviados=45 recebidos=0 descartes 99/1=0 1/1=0 99/2=0 100/12=0
+I (130342) conn: M4 conectado a 10.209.56.143:5400
+I (130842) diag: FSM ciclo (10 s): E4>E5:4801 E5>E6:4548 E5>E7:5 E5>E8:248 E6>E10:4549 E7>E8:1 E7>E10:4 E8>E6:1 E8>E10:248 E10>E4:4801
+W (130843) diag: envio para 5300/5400 suspenso: heap abaixo de 40 KB (vezes): +1 em 10 s (17 no total)
+I (130852) diag: heap: livre=113328 minimo=32540 maior_bloco=106496 bytes
+I (130859) diag: tempo acq_task (quadro)    480.5 ciclos/s  media    137 us  max    170 us  (max desde o boot 405 us)
+I (130869) diag: tempo tx_scheduler        1000.9 ciclos/s  media      3 us  max    241 us  (max desde o boot 241 us)
+I (130879) diag: tempo net_tx_task           28.1 ciclos/s  media   3980 us  max  33094 us  (max desde o boot 33649 us)
+I (130890) diag: tempo conn_manager          10.0 ciclos/s  media   1164 us  max  13533 us  (max desde o boot 66345 us)
+I (130900) diag: tempo cmd_server            10.1 ciclos/s  media    385 us  max   3169 us  (max desde o boot 11284 us)
+I (130911) diag: tempo supervisor             1.0 ciclos/s  media  17177 us  max 144229 us  (max desde o boot 180922 us)
+I (130923) diag: CPU nucleo 0: 21.9 % ocupado (janela de 10.0 s)
+I (130927) diag: CPU nucleo 1: 10.0 % ocupado (janela de 10.0 s)
+I (130933) diag: CPU por tarefa: tx_scheduler=1.6% conn_manager=0.9% cmd_server=1.3% net_tx_task=4.9% acq_task=8.3% wifi=6.3%
+I (130946) diag: vTaskGetRunTimeStats (tarefa, tempo em us, % desde o boot):
+tx_scheduler   	2105464		1%
+supervisor     	1788427		1%
+IDLE1          	117449609		90%
+IDLE0          	102963823		78%
+net_tx_task    	5950095		4%
+conn_manager   	1153713		<1%
+acq_task       	10803358		8%
+console        	26312		<1%
+tcpip          	6030218		4%
+eco            	10875		<1%
+cmd_server     	1648752		1%
+ipc0           	8017		<1%
+wifi           	8136453		6%
+Tmr Svc        	129		<1%
+esp_timer      	2565385		1%
+sys_evt        	8976		<1%
+ipc1           	77134		<1%
+
+I (131041) conn: M2: 30.0 pacotes/s enviados, 299 descartes no periodo (99/2: 2156 no total)
+I (131042) conn: M3: 1.9 pacotes/s enviados, 0 descartes no periodo (99/2: 0 no total)
+I (131046) conn: M4: 0.8 pacotes/s enviados, 0 descartes no periodo (99/2: 0 no total)
+W (132443) conn: M3 desconectado (receptor perdido: 3 s sem pacotes): enviados=34 recebidos=0 descartes 99/1=0 1/1=0 99/2=0 100/12=0
+I (132675) cmd: cliente 10.209.56.188:55610 desconectado (Connection reset by peer)
+W (132741) conn: M2 desconectado (Connection reset by peer): enviados=2091 recebidos=67 descartes 99/1=4 1/1=7 99/2=2156 100/12=0
+I (133041) conn: M3 conectado a 10.209.56.76:5300
+W (133444) conn: M4 desconectado (receptor perdido: 3 s sem pacotes): enviados=34 recebidos=0 descartes 99/1=0 1/1=0 99/2=0 100/12=0
+I (134042) conn: M4 conectado a 10.209.56.143:5400
+I (134236) cmd: cliente 10.209.56.188:55659 conectado
+I (134542) conn: M2 conectado a 10.209.56.188:5200
+W (134690) cmd: linha invalida de 10.209.56.188:55659 descartada: 100/10: 'parametro1' ausente ou nao e numero
+W (136143) conn: M3 desconectado (receptor perdido: 3 s sem pacotes): enviados=34 recebidos=0 descartes 99/1=0 1/1=0 99/2=0 100/12=0
+I (136842) conn: M3 conectado a 10.209.56.76:5300
+I (136843) diag: T2 ev=13 t_us=135728166 E5->E7 DELTA_ACIMA dI=8.99 A I=19.02 A Iref=10.03 A
+I (136844) diag: T2 ev=13 deteccao->send=1390 us (primeiro 99/2 na 5200, tsDeteccao=1796667377536)
+I (136853) diag: T2 ev=13 t_us=135736572 E7->E8 DELTA_CONFIRMADO dI=19.82 A I=29.85 A Iref=10.03 A
+I (136867) diag: T2 ev=13 t_us=136253182 E8->E6 M_ESTAVEIS dI=0.02 A I=10.01 A Iref=10.01 A
+W (137143) conn: M4 desconectado (receptor perdido: 3 s sem pacotes): enviados=82 recebidos=0 descartes 99/1=0 1/1=0 99/2=0 100/12=0
+I (137742) conn: M4 conectado a 10.209.56.143:5400
+W (139944) conn: M3 desconectado (receptor perdido: 3 s sem pacotes): enviados=34 recebidos=0 descartes 99/1=0 1/1=0 99/2=0 100/12=0
+I (140542) conn: M3 conectado a 10.209.56.76:5300
+W (140844) conn: M4 desconectado (receptor perdido: 3 s sem pacotes): enviados=35 recebidos=0 descartes 99/1=0 1/1=0 99/2=0 100/12=0
+I (140846) diag: FSM ciclo (10 s): E4>E5:4802 E5>E6:4550 E5>E7:5 E5>E8:248 E6>E10:4551 E7>E8:1 E7>E10:4 E8>E6:1 E8>E10:248 E10>E4:4803
+W (140857) diag: envio para 5300/5400 suspenso: heap abaixo de 40 KB (vezes): +1 em 10 s (18 no total)
+I (140866) diag: heap: livre=109196 minimo=32540 maior_bloco=102400 bytes
+I (140872) diag: tempo acq_task (quadro)    480.7 ciclos/s  media    137 us  max    182 us  (max desde o boot 405 us)
+I (140884) diag: tempo tx_scheduler        1001.5 ciclos/s  media      3 us  max    189 us  (max desde o boot 241 us)
+I (140896) diag: tempo net_tx_task           33.5 ciclos/s  media   3300 us  max  25910 us  (max desde o boot 33649 us)
+I (140904) diag: tempo conn_manager          10.0 ciclos/s  media   1237 us  max  13594 us  (max desde o boot 66345 us)
+I (140914) diag: tempo cmd_server            10.5 ciclos/s  media    314 us  max   2558 us  (max desde o boot 11284 us)
+I (140925) diag: tempo supervisor             1.0 ciclos/s  media  18195 us  max 154972 us  (max desde o boot 180922 us)
+I (140937) diag: CPU nucleo 0: 22.1 % ocupado (janela de 10.0 s)
+I (140941) diag: CPU nucleo 1: 10.0 % ocupado (janela de 10.0 s)
+I (140947) diag: CPU por tarefa: conn_manager=0.9% net_tx_task=5.0% cmd_server=1.3% acq_task=8.3% tx_scheduler=1.6% wifi=6.3%
+I (140960) diag: vTaskGetRunTimeStats (tarefa, tempo em us, % desde o boot):
+tx_scheduler   	2269613		1%
+supervisor     	1934855		1%
+IDLE1          	126463780		90%
+IDLE0          	110766104		78%
+cmd_server     	1781525		1%
+conn_manager   	1246982		<1%
+acq_task       	11639055		8%
+console        	27749		<1%
+tcpip          	6533443		4%
+eco            	11387		<1%
+net_tx_task    	6448549		4%
+sys_evt        	8976		<1%
+wifi           	8768496		6%
+ipc1           	77134		<1%
+esp_timer      	2767925		1%
+ipc0           	8017		<1%
+Tmr Svc        	129		<1%
+
+I (141041) conn: M2: 22.2 pacotes/s enviados, 348 descartes no periodo (99/2: 346 no total)
+I (141042) conn: M3: 0.6 pacotes/s enviados, 0 descartes no periodo (99/2: 0 no total)
+I (141444) conn: M4 conectado a 10.209.56.143:5400
+W (143644) conn: M3 desconectado (receptor perdido: 3 s sem pacotes): enviados=34 recebidos=0 descartes 99/1=0 1/1=0 99/2=0 100/12=0
+I (144242) conn: M3 conectado a 10.209.56.76:5300
+W (144543) conn: M4 desconectado (receptor perdido: 3 s sem pacotes): enviados=34 recebidos=0 descartes 99/1=0 1/1=0 99/2=0 100/12=0
+I (145142) conn: M4 conectado a 10.209.56.143:5400
+I (146846) diag: T2 ev=14 t_us=145726566 E5->E7 DELTA_ACIMA dI=8.99 A I=19.02 A Iref=10.03 A
+I (146848) diag: T2 ev=14 deteccao->send=1802 us (primeiro 99/2 na 5200, tsDeteccao=1796667387534)
+I (146854) diag: T2 ev=14 t_us=145734983 E7->E8 DELTA_CONFIRMADO dI=19.82 A I=29.85 A Iref=10.03 A
+I (146866) diag: T2 ev=14 t_us=146251547 E8->E6 M_ESTAVEIS dI=0.02 A I=10.01 A Iref=10.01 A
+W (147343) conn: M3 desconectado (receptor perdido: 3 s sem pacotes): enviados=82 recebidos=0 descartes 99/1=0 1/1=0 99/2=0 100/12=0
+I (148042) conn: M3 conectado a 10.209.56.76:5300
+W (148243) conn: M4 desconectado (receptor perdido: 3 s sem pacotes): enviados=82 recebidos=0 descartes 99/1=0 1/1=0 99/2=0 100/12=0
+I (148842) conn: M4 conectado a 10.209.56.143:5400
+I (150848) diag: FSM ciclo (10 s): E4>E5:4802 E5>E6:4548 E5>E7:5 E5>E8:248 E6>E10:4549 E7>E8:1 E7>E10:4 E8>E6:1 E8>E10:248 E10>E4:4801
+W (150849) diag: envio para 5300/5400 suspenso: heap abaixo de 40 KB (vezes): +3 em 10 s (21 no total)
+I (150858) diag: heap: livre=111740 minimo=32540 maior_bloco=106496 bytes
+I (150871) diag: tempo acq_task (quadro)    480.0 ciclos/s  media    137 us  max    177 us  (max desde o boot 405 us)
+I (150877) diag: tempo tx_scheduler         999.4 ciclos/s  media      3 us  max    238 us  (max desde o boot 241 us)
+I (150888) diag: tempo net_tx_task           41.6 ciclos/s  media   2729 us  max  24298 us  (max desde o boot 33649 us)
+I (150898) diag: tempo conn_manager          10.0 ciclos/s  media   1016 us  max   5911 us  (max desde o boot 66345 us)
+I (150909) diag: tempo cmd_server            10.2 ciclos/s  media    409 us  max   6251 us  (max desde o boot 11284 us)
+I (150919) diag: tempo supervisor             1.0 ciclos/s  media  18867 us  max 163506 us  (max desde o boot 180922 us)
+I (150932) diag: CPU nucleo 0: 22.0 % ocupado (janela de 10.0 s)
+I (150936) diag: CPU nucleo 1: 10.0 % ocupado (janela de 10.0 s)
+I (150941) diag: CPU por tarefa: tx_scheduler=1.6% conn_manager=0.7% net_tx_task=5.0% acq_task=8.3% cmd_server=1.3% wifi=6.3%
+I (150955) diag: vTaskGetRunTimeStats (tarefa, tempo em us, % desde o boot):
+supervisor     	2073496		1%
+IDLE1          	135460787		90%
+IDLE0          	118558600		78%
+tcpip          	7050558		4%
+net_tx_task    	6951794		4%
+cmd_server     	1914650		1%
+conn_manager   	1321980		<1%
+acq_task       	12473740		8%
+console        	29176		<1%
+eco            	11918		<1%
+tx_scheduler   	2432792		1%
+ipc0           	8017		<1%
+Tmr Svc        	129		<1%
+wifi           	9400448		6%
+esp_timer      	2970712		1%
+sys_evt        	8976		<1%
+ipc1           	77134		<1%
+
+I (151041) conn: M2: 25.3 pacotes/s enviados, 351 descartes no periodo (99/2: 696 no total)
+I (151042) conn: M3: 3.3 pacotes/s enviados, 0 descartes no periodo (99/2: 0 no total)
+I (151046) conn: M4: 2.5 pacotes/s enviados, 0 descartes no periodo (99/2: 0 no total)
+W (151143) conn: M3 desconectado (receptor perdido: 3 s sem pacotes): enviados=34 recebidos=0 descartes 99/1=0 1/1=0 99/2=0 100/12=0
+W (151944) conn: M4 desconectado (receptor perdido: 3 s sem pacotes): enviados=35 recebidos=0 descartes 99/1=0 1/1=0 99/2=0 100/12=0
+I (152043) conn: M3 conectado a 10.209.56.76:5300
+I (152542) conn: M4 conectado a 10.209.56.143:5400
+W (155143) conn: M3 desconectado (receptor perdido: 3 s sem pacotes): enviados=34 recebidos=0 descartes 99/1=0 1/1=0 99/2=0 100/12=0
+W (155646) conn: M4 desconectado (receptor perdido: 3 s sem pacotes): enviados=34 recebidos=0 descartes 99/1=0 1/1=0 99/2=0 100/12=0
+I (155842) conn: M3 conectado a 10.209.56.76:5300
+I (156345) conn: M4 conectado a 10.209.56.143:5400
+I (156846) diag: T2 ev=15 t_us=155724967 E5->E7 DELTA_ACIMA dI=8.99 A I=19.02 A Iref=10.03 A
+I (156848) diag: T2 ev=15 deteccao->send=1339 us (primeiro 99/2 na 5200, tsDeteccao=1796667397532)
+I (156854) diag: T2 ev=15 t_us=155733383 E7->E8 DELTA_CONFIRMADO dI=19.82 A I=29.85 A Iref=10.03 A
+I (156862) diag: T2 ev=15 t_us=156249987 E8->E6 M_ESTAVEIS dI=0.02 A I=10.01 A Iref=10.01 A
+W (158944) conn: M3 desconectado (receptor perdido: 3 s sem pacotes): enviados=83 recebidos=0 descartes 99/1=0 1/1=0 99/2=0 100/12=0
+W (159445) conn: M4 desconectado (receptor perdido: 3 s sem pacotes): enviados=71 recebidos=0 descartes 99/1=0 1/1=0 99/2=0 100/12=0
+I (159542) conn: M3 conectado a 10.209.56.76:5300
+I (160042) conn: M4 conectado a 10.209.56.143:5400
+I (160846) diag: FSM ciclo (10 s): E4>E5:4800 E5>E6:4547 E5>E7:5 E5>E8:248 E6>E10:4548 E7>E8:1 E7>E10:4 E8>E6:1 E8>E10:248 E10>E4:4800
+W (160847) diag: envio para 5300/5400 suspenso: heap abaixo de 40 KB (vezes): +3 em 10 s (24 no total)
+I (160856) diag: heap: livre=107748 minimo=30852 maior_bloco=102400 bytes
+I (160863) diag: tempo acq_task (quadro)    479.7 ciclos/s  media    137 us  max    179 us  (max desde o boot 405 us)
+I (160873) diag: tempo tx_scheduler         999.5 ciclos/s  media      3 us  max    239 us  (max desde o boot 241 us)
+I (160884) diag: tempo net_tx_task           74.8 ciclos/s  media   1456 us  max  23524 us  (max desde o boot 33649 us)
+I (160894) diag: tempo conn_manager          10.0 ciclos/s  media   1209 us  max  13593 us  (max desde o boot 66345 us)
+I (160904) diag: tempo cmd_server            10.2 ciclos/s  media    481 us  max   7314 us  (max desde o boot 11284 us)
+I (160915) diag: tempo supervisor             1.0 ciclos/s  media  18187 us  max 156040 us  (max desde o boot 180922 us)
+I (160928) diag: CPU nucleo 0: 21.7 % ocupado (janela de 10.0 s)
+I (160931) diag: CPU nucleo 1: 10.0 % ocupado (janela de 10.0 s)
+I (160937) diag: CPU por tarefa: cmd_server=1.3% conn_manager=0.9% net_tx_task=5.2% acq_task=8.3% tx_scheduler=1.6% wifi=5.8%
+I (160950) diag: vTaskGetRunTimeStats (tarefa, tempo em us, % desde o boot):
+tx_scheduler   	2595791		1%
+supervisor     	2214113		1%
+IDLE1          	144458862		90%
+IDLE0          	126389637		78%
+tcpip          	7538907		4%
+conn_manager   	1411387		<1%
+cmd_server     	2046719		1%
+acq_task       	13307795		8%
+console        	30664		<1%
+eco            	12438		<1%
+net_tx_task    	7474507		4%
+sys_evt        	8976		<1%
+ipc1           	77134		<1%
+wifi           	9982943		6%
+esp_timer      	3176278		1%
+ipc0           	8017		<1%
+Tmr Svc        	129		<1%
+
+I (161041) conn: M2: 22.5 pacotes/s enviados, 374 descartes no periodo (99/2: 1070 no total)
+I (161042) conn: M3: 1.7 pacotes/s enviados, 0 descartes no periodo (99/2: 0 no total)
+I (161046) conn: M4: 1.1 pacotes/s enviados, 0 descartes no periodo (99/2: 0 no total)
+W (162645) conn: M3 desconectado (receptor perdido: 3 s sem pacotes): enviados=34 recebidos=0 descartes 99/1=0 1/1=0 99/2=0 100/12=0
+W (163144) conn: M4 desconectado (receptor perdido: 3 s sem pacotes): enviados=34 recebidos=0 descartes 99/1=0 1/1=0 99/2=0 100/12=0
+I (163542) conn: M3 conectado a 10.209.56.76:5300
+I (163742) conn: M4 conectado a 10.209.56.143:5400
+W (166544) conn: M3 desconectado (receptor perdido: 3 s sem pacotes): enviados=48 recebidos=0 descartes 99/1=0 1/1=0 99/2=0 100/12=0
+W (166844) conn: M4 desconectado (receptor perdido: 3 s sem pacotes): enviados=72 recebidos=0 descartes 99/1=0 1/1=0 99/2=10 100/12=0
+I (166849) diag: T2 ev=16 t_us=165723366 E5->E7 DELTA_ACIMA dI=8.99 A I=19.02 A Iref=10.03 A
+I (166853) diag: T2 ev=16 deteccao->send=1424 us (primeiro 99/2 na 5200, tsDeteccao=1796667407531)
+I (166862) diag: T2 ev=16 t_us=165732057 E7->E8 DELTA_CONFIRMADO dI=19.82 A I=29.85 A Iref=10.03 A
+I (166871) diag: T2 ev=16 t_us=166248372 E8->E6 M_ESTAVEIS dI=0.02 A I=10.01 A Iref=10.01 A
+I (167142) conn: M3 conectado a 10.209.56.76:5300
+I (167742) conn: M4 conectado a 10.209.56.143:5400
+W (170243) conn: M3 desconectado (receptor perdido: 3 s sem pacotes): enviados=34 recebidos=0 descartes 99/1=0 1/1=0 99/2=0 100/12=0
+I (170842) conn: M3 conectado a 10.209.56.76:5300
+W (170845) conn: M4 desconectado (receptor perdido: 3 s sem pacotes): enviados=34 recebidos=0 descartes 99/1=0 1/1=0 99/2=0 100/12=0
+I (170847) diag: FSM ciclo (10 s): E4>E5:4802 E5>E6:4549 E5>E7:5 E5>E8:248 E6>E10:4550 E7>E8:1 E7>E10:4 E8>E6:1 E8>E10:248 E10>E4:4802
+W (170860) diag: envio para 5300/5400 suspenso: heap abaixo de 40 KB (vezes): +2 em 10 s (26 no total)
+I (170868) diag: heap: livre=111076 minimo=30852 maior_bloco=106496 bytes
+I (170874) diag: tempo acq_task (quadro)    480.7 ciclos/s  media    137 us  max    180 us  (max desde o boot 405 us)
+I (170885) diag: tempo tx_scheduler        1001.2 ciclos/s  media      3 us  max    236 us  (max desde o boot 241 us)
+I (170895) diag: tempo net_tx_task           47.1 ciclos/s  media   2393 us  max  21144 us  (max desde o boot 33649 us)
+I (170907) diag: tempo conn_manager          10.0 ciclos/s  media   1164 us  max  13525 us  (max desde o boot 66345 us)
+I (170916) diag: tempo cmd_server            10.2 ciclos/s  media    479 us  max   6368 us  (max desde o boot 11284 us)
+I (170927) diag: tempo supervisor             1.0 ciclos/s  media  18392 us  max 153339 us  (max desde o boot 180922 us)
+I (170948) diag: CPU nucleo 0: 22.3 % ocupado (janela de 10.0 s)
+I (170948) diag: CPU nucleo 1: 10.0 % ocupado (janela de 10.0 s)
+I (170951) diag: CPU por tarefa: tx_scheduler=1.6% net_tx_task=5.1% cmd_server=1.3% acq_task=8.3% conn_manager=0.9% wifi=6.4%
+I (170964) diag: vTaskGetRunTimeStats (tarefa, tempo em us, % desde o boot):
+tx_scheduler   	2759186		1%
+supervisor     	2362301		1%
+IDLE1          	153473520		90%
+IDLE0          	134171410		78%
+cmd_server     	2176901		1%
+conn_manager   	1499694		<1%
+net_tx_task    	7983056		4%
+acq_task       	14143933		8%
+console        	32143		<1%
+eco            	12938		<1%
+tcpip          	8041920		4%
+ipc0           	8017		<1%
+Tmr Svc        	129		<1%
+wifi           	10629819		6%
+esp_timer      	3382485		1%
+sys_evt        	8976		<1%
+ipc1           	77134		<1%
+
+I (171041) conn: M2: 21.3 pacotes/s enviados, 387 descartes no periodo (99/2: 1456 no total)
+I (171042) conn: M3: 0.3 pacotes/s enviados, 0 descartes no periodo (99/2: 0 no total)
+I (171442) conn: M4 conectado a 10.209.56.143:5400
+W (173944) conn: M3 desconectado (receptor perdido: 3 s sem pacotes): enviados=34 recebidos=0 descartes 99/1=0 1/1=0 99/2=0 100/12=0
+I (174542) conn: M3 conectado a 10.209.56.76:5300
+W (174545) conn: M4 desconectado (receptor perdido: 3 s sem pacotes): enviados=34 recebidos=0 descartes 99/1=0 1/1=0 99/2=0 100/12=0
+I (175142) conn: M4 conectado a 10.209.56.143:5400
+I (176841) diag: T2 ev=17 t_us=175721770 E5->E7 DELTA_ACIMA dI=8.99 A I=19.02 A Iref=10.03 A
+I (176842) diag: T2 ev=17 deteccao->send=1688 us (primeiro 99/2 na 5200, tsDeteccao=1796667417529)
+I (176848) diag: T2 ev=17 t_us=175730184 E7->E8 DELTA_CONFIRMADO dI=19.82 A I=29.85 A Iref=10.03 A
+I (176859) diag: T2 ev=17 t_us=176246759 E8->E6 M_ESTAVEIS dI=0.02 A I=10.01 A Iref=10.01 A
+W (177643) conn: M3 desconectado (receptor perdido: 3 s sem pacotes): enviados=82 recebidos=0 descartes 99/1=0 1/1=0 99/2=0 100/12=0
+I (178242) conn: M3 conectado a 10.209.56.76:5300
+W (178245) conn: M4 desconectado (receptor perdido: 3 s sem pacotes): enviados=82 recebidos=0 descartes 99/1=0 1/1=0 99/2=0 100/12=0
+I (178842) conn: M4 conectado a 10.209.56.143:5400
+

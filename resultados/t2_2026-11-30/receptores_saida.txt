@@ -1,0 +1,45 @@
+17:56:58.120 escutando em 0.0.0.0:5200 (M2-Protecao)
+17:56:58.121 escutando em 0.0.0.0:5300 (M3-Supervisorio)
+17:56:58.122 escutando em 0.0.0.0:5400 (M4-Filtros)
+17:56:58.342 [5400 M4-Filtros] conexao de 172.20.10.8:50690 (leitura bloco)
+17:56:58.345 [5300 M3-Supervisorio] conexao de 172.20.10.8:50689 (leitura bloco)
+17:56:58.346 [5200 M2-Protecao] conexao de 172.20.10.8:50688 (leitura bloco)
+17:57:08.115 [5400 M4-Filtros]    10.6 pacotes/s, 0 perdidos | dt min=0.0 mediana=98.3 p99=205.8 max=205.8 desvio=41.8 ms
+17:57:08.116 [5300 M3-Supervisorio]    10.6 pacotes/s, 0 perdidos | dt min=0.0 mediana=98.5 p99=205.8 max=205.8 desvio=41.4 ms
+17:57:08.150 [5200 M2-Protecao]    10.8 pacotes/s, 0 perdidos | dt min=0.0 mediana=99.0 p99=239.9 max=239.9 desvio=41.4 ms
+17:57:18.163 [5400 M4-Filtros]    11.1 pacotes/s, 0 perdidos | dt min=0.0 mediana=99.4 p99=155.7 max=196.7 desvio=34.3 ms
+17:57:18.164 [5300 M3-Supervisorio]    11.1 pacotes/s, 0 perdidos | dt min=0.0 mediana=99.1 p99=155.8 max=196.7 desvio=34.2 ms
+17:57:18.164 [5200 M2-Protecao]    11.0 pacotes/s, 0 perdidos | dt min=0.0 mediana=99.5 p99=119.8 max=160.8 desvio=30.7 ms
+17:57:28.176 [5400 M4-Filtros]    11.0 pacotes/s, 0 perdidos | dt min=0.0 mediana=97.3 p99=291.0 max=364.3 desvio=72.8 ms
+17:57:28.177 [5300 M3-Supervisorio]    11.0 pacotes/s, 0 perdidos | dt min=0.0 mediana=97.2 p99=290.9 max=364.3 desvio=72.9 ms
+17:57:28.178 [5200 M2-Protecao]    11.0 pacotes/s, 0 perdidos | dt min=0.0 mediana=97.7 p99=276.4 max=291.0 desvio=69.0 ms
+17:57:38.181 [5400 M4-Filtros]     5.4 pacotes/s, 0 perdidos | dt min=0.0 mediana=93.3 p99=453.6 max=453.6 desvio=87.0 ms
+17:57:38.181 [5300 M3-Supervisorio]     5.8 pacotes/s, 0 perdidos | dt min=0.0 mediana=91.2 p99=1252.9 max=1252.9 desvio=173.4 ms
+17:57:38.181 [5200 M2-Protecao]     5.9 pacotes/s, 0 perdidos | dt min=0.0 mediana=97.7 p99=391.2 max=391.2 desvio=78.7 ms
+17:58:01.201 [5400 M4-Filtros] conexao perdida: [WinError 121] O tempo limite do semáforo expirou
+17:58:01.834 [5400 M4-Filtros] desconectado 172.20.10.8:50690 - 381 pacotes em 63.5 s (11.0/s), 0 lacunas reais (0 seq perdidos), 0 seq de outras conexoes, 0 invalidos | dt min=0.0 mediana=98.5 p99=291.0 max=453.6 desvio=58.6 ms
+17:58:10.738 [5200 M2-Protecao] conexao perdida: [WinError 121] O tempo limite do semáforo expirou
+17:58:11.366 [5200 M2-Protecao] desconectado 172.20.10.8:50688 - 387 pacotes em 73.0 s (10.9/s), 0 lacunas reais (0 seq perdidos), 0 seq de outras conexoes, 0 invalidos | dt min=0.0 mediana=98.9 p99=291.0 max=391.2 desvio=55.2 ms
+17:58:12.356 [5300 M3-Supervisorio] conexao perdida: [WinError 121] O tempo limite do semáforo expirou
+17:58:12.968 [5300 M3-Supervisorio] desconectado 172.20.10.8:50689 - 385 pacotes em 74.6 s (10.9/s), 0 lacunas reais (0 seq perdidos), 0 seq de outras conexoes, 0 invalidos | dt min=0.0 mediana=98.5 p99=290.9 max=1252.9 desvio=82.6 ms
+17:58:41.527 [5400 M4-Filtros] conexao de 172.20.10.8:50727 (leitura bloco)
+17:58:42.518 [5300 M3-Supervisorio] conexao de 172.20.10.8:50726 (leitura bloco)
+17:58:42.524 [5200 M2-Protecao] conexao de 172.20.10.8:50725 (leitura bloco)
+17:58:48.246 [5400 M4-Filtros]     7.4 pacotes/s, 0 perdidos | dt min=0.0 mediana=99.5 p99=515.9 max=515.9 desvio=76.1 ms
+17:58:48.247 [5300 M3-Supervisorio]     6.2 pacotes/s, 0 perdidos | dt min=0.0 mediana=99.1 p99=515.2 max=515.2 desvio=84.1 ms
+17:58:48.247 [5200 M2-Protecao]     6.3 pacotes/s, 0 perdidos | dt min=0.0 mediana=99.2 p99=553.5 max=553.5 desvio=95.0 ms
+17:58:58.247 [5400 M4-Filtros]    10.8 pacotes/s, 0 perdidos | dt min=0.0 mediana=99.6 p99=164.8 max=164.8 desvio=30.0 ms
+17:58:58.248 [5300 M3-Supervisorio]    10.8 pacotes/s, 0 perdidos | dt min=0.0 mediana=99.9 p99=164.7 max=164.7 desvio=30.1 ms
+17:58:58.249 [5200 M2-Protecao]    10.8 pacotes/s, 0 perdidos | dt min=0.0 mediana=99.7 p99=164.6 max=164.6 desvio=29.2 ms
+17:59:08.255 [5400 M4-Filtros]    11.2 pacotes/s, 0 perdidos | dt min=0.0 mediana=99.5 p99=396.0 max=455.7 desvio=65.1 ms
+17:59:08.256 [5300 M3-Supervisorio]    11.2 pacotes/s, 0 perdidos | dt min=0.0 mediana=99.5 p99=396.0 max=454.4 desvio=65.3 ms
+17:59:08.256 [5200 M2-Protecao]    11.2 pacotes/s, 0 perdidos | dt min=0.0 mediana=99.7 p99=396.0 max=456.2 desvio=64.5 ms
+17:59:18.265 [5400 M4-Filtros]    11.0 pacotes/s, 0 perdidos | dt min=0.0 mediana=99.3 p99=156.6 max=163.0 desvio=34.3 ms
+17:59:18.265 [5300 M3-Supervisorio]    11.0 pacotes/s, 0 perdidos | dt min=0.0 mediana=99.3 p99=158.0 max=163.0 desvio=34.9 ms
+17:59:18.266 [5200 M2-Protecao]    11.0 pacotes/s, 0 perdidos | dt min=0.0 mediana=99.6 p99=159.5 max=163.5 desvio=33.9 ms
+17:59:28.262 [5400 M4-Filtros]    11.0 pacotes/s, 0 perdidos | dt min=0.0 mediana=99.2 p99=164.0 max=173.1 desvio=32.8 ms
+17:59:28.263 [5300 M3-Supervisorio]    11.0 pacotes/s, 0 perdidos | dt min=0.0 mediana=99.2 p99=164.0 max=173.8 desvio=32.7 ms
+17:59:28.263 [5200 M2-Protecao]    11.0 pacotes/s, 0 perdidos | dt min=0.0 mediana=99.4 p99=164.1 max=175.5 desvio=32.6 ms
+17:59:38.260 [5400 M4-Filtros]    11.0 pacotes/s, 0 perdidos | dt min=0.0 mediana=98.5 p99=197.5 max=274.8 desvio=38.8 ms
+17:59:38.261 [5300 M3-Supervisorio]    11.0 pacotes/s, 0 perdidos | dt min=0.0 mediana=98.6 p99=198.5 max=274.7 desvio=38.9 ms
+17:59:38.261 [5200 M2-Protecao]    11.0 pacotes/s, 0 perdidos | dt min=0.7 mediana=98.6 p99=198.5 max=274.3 desvio=39.4 ms

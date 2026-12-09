@@ -1,0 +1,70 @@
+# sdkconfig.defaults - Merging Unit (Modulo 1a)
+# Valores aplicados quando o sdkconfig local nao existe.
+# Credenciais e IPs ficam no menu "MU Configuration" (sdkconfig local, fora do Git).
+
+CONFIG_IDF_TARGET="esp32"
+
+# Flash do ESP32-WROOM-32 e tabela de particoes com app grande (1,5 MB)
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+CONFIG_PARTITION_TABLE_SINGLE_APP_LARGE=y
+# A placa desta bancada tem flash BOYA (aviso no boot sem esta opcao)
+CONFIG_SPI_FLASH_SUPPORT_BOYA_CHIP=y
+
+# CPU a 240 MHz
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
+
+# Tick de 1 ms (tx_scheduler roda a cada 1 ms)
+CONFIG_FREERTOS_HZ=1000
+
+# Task Watchdog com panico; supervisor alimenta as tarefas da aplicacao
+CONFIG_ESP_TASK_WDT_EN=y
+CONFIG_ESP_TASK_WDT_INIT=y
+CONFIG_ESP_TASK_WDT_PANIC=y
+CONFIG_ESP_TASK_WDT_TIMEOUT_S=5
+CONFIG_ESP_TASK_WDT_CHECK_IDLE_TASK_CPU0=y
+CONFIG_ESP_TASK_WDT_CHECK_IDLE_TASK_CPU1=y
+
+# Rede no Core 0: tarefas do Wi-Fi, da lwIP e do esp_timer
+CONFIG_ESP_WIFI_TASK_PINNED_TO_CORE_0=y
+CONFIG_LWIP_TCPIP_TASK_AFFINITY_CPU0=y
+CONFIG_ESP_TIMER_TASK_AFFINITY_CPU0=y
+CONFIG_ESP_MAIN_TASK_AFFINITY_CPU0=y
+
+# Wi-Fi com menor latencia (economia de energia desligada no codigo)
+CONFIG_ESP_WIFI_IRAM_OPT=y
+CONFIG_ESP_WIFI_RX_IRAM_OPT=y
+
+# F3: buffers TCP (ver docs/medicao_vazao.md, passo 2).
+# SND_BUF: bytes enviados e ainda sem ACK por conexao; tambem fixa o limite de
+# segmentos na fila (TCP_SND_QUEUELEN = 4 x SND_BUF / MSS): 5760 -> 16, 11520 -> 32.
+# Medido: 23040 com 64 buffers de TX do Wi-Fi esgotou o heap (minimo 104 bytes)
+# com tres receptores; 11520 e o maior valor que cabe com folga.
+CONFIG_LWIP_TCP_SND_BUF_DEFAULT=11520
+# WND e buffers de TX do Wi-Fi ficam no padrao (5760, 32, BA 6): a MU recebe pouco,
+# e cada buffer de TX do Wi-Fi e uma copia dos dados que ja estao no SND_BUF.
+CONFIG_LWIP_TCP_WND_DEFAULT=5760
+CONFIG_ESP_WIFI_DYNAMIC_TX_BUFFER_NUM=32
+CONFIG_ESP_WIFI_TX_BA_WIN=6
+
+# Callback do DMA do ADC em IRAM (continua rodando durante escrita na flash)
+CONFIG_ADC_CONTINUOUS_ISR_IRAM_SAFE=y
+
+# SNTP para o campo ts (epoch ms UTC)
+CONFIG_LWIP_SNTP_MAX_SERVERS=2
+
+# Compilacao otimizada para desempenho
+CONFIG_COMPILER_OPTIMIZATION_PERF=y
+
+# F7: tempo de CPU por tarefa e por nucleo (supervisor, a cada 10 s).
+# Contador de run time em us pelo esp_timer; TaskStatus_t com o nucleo da tarefa.
+CONFIG_FREERTOS_USE_TRACE_FACILITY=y
+CONFIG_FREERTOS_USE_STATS_FORMATTING_FUNCTIONS=y
+CONFIG_FREERTOS_VTASKLIST_INCLUDE_COREID=y
+CONFIG_FREERTOS_GENERATE_RUN_TIME_STATS=y
+CONFIG_FREERTOS_RUN_TIME_STATS_USING_ESP_TIMER=y
+
+# Contrato (acordo de 29/11/2026): 99/2 a cada 1 ms para a 5200 e a cada 10 ms para a
+# 5300 e a 5400. Meta de vazao no modo evento: 1.000 + 100 + 100 = 1.200 pacotes/s.
+CONFIG_MU_EVENTO_TAXA_POR_DESTINO=y
+CONFIG_MU_EVENTO_PERIODO_5200_MS=1
+CONFIG_MU_EVENTO_PERIODO_OUTROS_MS=10

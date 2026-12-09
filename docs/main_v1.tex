@@ -1,0 +1,1489 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage[brazil]{babel}
+\else
+  \usepackage{fontspec}
+  \usepackage[portuguese, english, bidi=basic, provide=*]{babel}
+  \babelprovide[import, onchar=ids fonts]{portuguese}
+  \babelprovide[import, onchar=ids fonts]{english}
+  \babelfont{rm}{Noto Sans}
+  \babelfont{tt}{Noto Sans Mono}
+\fi
+\usepackage{booktabs}
+\usepackage{geometry}
+\geometry{top=3cm,bottom=2cm,left=3cm,right=2cm}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{float}
+\usepackage{indentfirst}
+\usepackage{listings}
+\usepackage[table]{xcolor}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist[itemize]{label=-}
+\usepackage{hyperref}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,
+    urlcolor=cyan,
+    pdftitle={Relatorio de Sistemas em Tempo Real - Modulo 1 (Merging Unit)},
+}
+
+\definecolor{mBackground}{rgb}{0.95,0.95,0.92}
+\definecolor{mColorKeyword}{rgb}{0.0,0.0,0.8}
+\definecolor{mColorComment}{rgb}{0.0,0.5,0.0}
+\definecolor{mColorString}{rgb}{0.627,0.126,0.941}
+\definecolor{lightgray}{HTML}{F4F6F8}
+
+\lstset{
+    backgroundcolor=\color{mBackground},
+    commentstyle=\color{mColorComment},
+    keywordstyle=\color{mColorKeyword},
+    stringstyle=\color{mColorString},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=5pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2,
+    language=C
+}
+
+% ---------------------------------------------------------------
+% Pacotes adicionais para figuras, gráficos e tabelas longas
+% ---------------------------------------------------------------
+\usepackage{graphicx}
+\usepackage{longtable}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepackage[american]{circuitikz}
+\usepackage{pdfpages}
+
+\definecolor{destaque}{HTML}{2F6DB5}
+\definecolor{faixa}{HTML}{EEF0F2}
+
+\tikzset{
+  blk/.style={draw=black!70, rounded corners=3pt, align=center, font=\footnotesize,
+              minimum height=1.35cm, text width=3.6cm, inner sep=3pt},
+  blkd/.style={blk, draw=destaque, very thick, fill=destaque!8},
+  seta/.style={-{Stealth[length=2.2mm]}, semithick, black!70},
+  rot/.style={font=\scriptsize, black!75},
+}
+
+\setlength{\LTcapwidth}{\textwidth}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\begin{document}
+
+% ===============================================================
+% CAPA
+% ===============================================================
+\begin{titlepage}
+\centering
+\IfFileExists{logoufu.png}{%
+  \includegraphics[width=0.4\textwidth]{logoufu.png}\par
+}{%
+  \fbox{\parbox{0.4\textwidth}{\centering\vspace{0.4cm}
+  \textbf{[PLACEHOLDER DE IMAGEM]}\\[2pt]
+  {\small Insira aqui \texttt{logoufu.png}}\vspace{0.4cm}}}\par
+}
+\vspace{1cm}
+{\large\bfseries UNIVERSIDADE FEDERAL DE UBERLÂNDIA\\
+FACULDADE DE ENGENHARIA ELÉTRICA (FEELT)\\
+CURSO DE ENGENHARIA DE COMPUTAÇÃO\par}
+\vspace{3cm}
+{\large\bfseries SISTEMAS EM TEMPO REAL (STR)\par}
+\vspace{0.4cm}
+{\LARGE Especificação de Requisitos e Modelagem Arquitetural\par}
+\vspace{0.4cm}
+{\large\bfseries Módulo 1a: Merging Unit (MU) em Hardware para Subestações de Energia\par}
+\vspace{3cm}
+\begin{flushleft}
+\textbf{Aluno:} Victor Jose Teixeira da Silva\\
+\textbf{Matrícula:} 11821ECP008\\
+\textbf{Professor:} Prof. Alan Petrônio Pinheiro
+\end{flushleft}
+\vfill
+{\large Uberlândia -- MG\\2026\par}
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+
+% ===============================================================
+\section*{Resumo Geral}
+\addcontentsline{toc}{section}{Resumo Geral}
+% ===============================================================
+
+Este relatório técnico apresenta a especificação de requisitos, o dimensionamento do
+circuito de condicionamento analógico e a modelagem do firmware em tempo real do
+\textbf{Módulo 1a -- Unidade de Medição Contínua (\textit{Merging Unit} -- MU)},
+desenvolvido como trabalho prático da disciplina de Sistemas em Tempo Real (STR).
+O Módulo 1a é um Dispositivo Eletrônico Inteligente (\textit{Intelligent Electronic
+Device} -- IED) que emula um Transformador de Corrente (TC) digitalizado, no papel
+definido pela IEC 61850-9-2 (\textit{Sampled Values}), mas usando o transporte e os
+pacotes do Contrato de Pacotes v1.1 do projeto.
+
+O hardware é composto por três TCs não invasivos SCT-013-000, um estágio de
+condicionamento com \textit{offset} de 1,65~V, filtro RC \textit{anti-aliasing}, o
+ADC1 do ESP32 em modo contínuo (DMA) e um controlador Ethernet W5500 ligado por SPI.
+O firmware, escrito em ESP-IDF, amostra cada fase a 9.600~Hz, decima para 4.800~Hz
+(80 pontos por ciclo de 60~Hz) e calcula o valor eficaz (RMS) deslizante e as
+harmônicas de 1\textsuperscript{a} a 4\textsuperscript{a} ordem pelo algoritmo de Goertzel.
+
+Em regime normal, a MU envia o pacote \texttt{99/1} no máximo a cada 100~ms. Ao
+detectar um degrau de corrente, envia o primeiro \texttt{99/2} em até 17~ms e o repete
+a cada 1~ms até a corrente normalizar ou chegar o pacote \texttt{100/10} do Módulo 2.
+A medição de tensão, prevista como opcional no contrato, não faz parte deste escopo.
+
+% ===============================================================
+\section{Introdução: Visão Geral da Solução}
+% ===============================================================
+
+\subsection{Propósito e Escopo}
+
+O propósito do Módulo 1 (designado como \textbf{MU}) é adquirir continuamente as
+correntes trifásicas do nível de processo da subestação e fornecê-las, pela rede
+Ethernet, aos módulos de Proteção (Módulo 2), Supervisório (Módulo 3) e Filtros
+(Módulo 4). O dispositivo opera sob dois regimes temporais guiados por eventos:
+
+\begin{itemize}
+  \item \textbf{Regime periódico normal:} envia medidas consolidadas em valores
+  eficazes (RMS) a cada \texttt{intervaloEnvioMs}, no máximo 100~ms (pacote \texttt{99/1}).
+  \item \textbf{Regime de evento:} ao identificar uma variação brusca de corrente
+  ($\Delta I$), envia o primeiro pacote \texttt{99/2} em até 17~ms após o degrau e o
+  repete a cada 1~ms até a condição anormal cessar ou chegar um pacote de
+  reconhecimento \texttt{100/10} do Módulo 2.
+\end{itemize}
+
+Cada receptor é servidor TCP na sua porta e a MU conecta como cliente, com uma
+conexão por receptor, conforme a Figura~\ref{fig:acoplamento}. A decisão de
+curto-circuito e o comando de chave (\texttt{102/10}) pertencem ao Módulo 2; a MU
+apenas detecta a mudança abrupta e acelera o envio.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small]
+  \node[blkd, text width=4.0cm, minimum height=7.2cm] (mu) at (0,0) {%
+    \textbf{Módulo 1a $\cdot$ MU}\\[6pt]
+    \footnotesize ESP32 + W5500\\
+    \footnotesize servidor TCP :5100\\
+    \footnotesize 1 cliente TCP por receptor\\
+    \footnotesize NDJSON, \texttt{TCP\_NODELAY}\\
+    \footnotesize \textit{heartbeat} \texttt{1/1} a cada 1~s\\
+    \footnotesize reconexão a cada 500~ms\\
+    \footnotesize \texttt{idMU} = $n$ mede ALIM-0$n$};
+  \node[blk, text width=4.4cm, minimum height=1.8cm] (m2) at (8.6,2.6) {%
+    \textbf{Módulo 2 $\cdot$ Proteção}\\ \footnotesize servidor TCP :5200\\
+    \footnotesize funções 50/51 e comando \texttt{102/10}};
+  \node[blk, text width=4.4cm, minimum height=1.8cm] (m3) at (8.6,0) {%
+    \textbf{Módulo 3 $\cdot$ Supervisório}\\ \footnotesize servidor TCP :5300\\
+    \footnotesize séries históricas e parametrização};
+  \node[blk, text width=4.4cm, minimum height=1.8cm] (m4) at (8.6,-2.6) {%
+    \textbf{Módulo 4 $\cdot$ Filtros}\\ \footnotesize servidor TCP :5400\\
+    \footnotesize regras sobre campos planos};
+  % saídas da MU
+  \draw[seta] ($(mu.east)+(0,2.95)$) -- node[rot, above]{\texttt{99/x}, \texttt{1/1} $\rightarrow$ :5200} ($(m2.west)+(0,0.35)$);
+  \draw[seta] ($(m2.west)+(0,-0.35)$) -- node[rot, below]{\texttt{100/10} $\rightarrow$ :5100} ($(mu.east)+(0,2.25)$);
+  \draw[seta] ($(mu.east)+(0,0.35)$) -- node[rot, above]{\texttt{99/x}, \texttt{100/12}, \texttt{1/1} $\rightarrow$ :5300} ($(m3.west)+(0,0.35)$);
+  \draw[seta] ($(m3.west)+(0,-0.35)$) -- node[rot, below]{\texttt{100/11} $\rightarrow$ :5100} ($(mu.east)+(0,-0.35)$);
+  \draw[seta] ($(mu.east)+(0,-2.6)$) -- node[rot, above]{\texttt{99/x}, \texttt{1/1} $\rightarrow$ :5400} (m4.west);
+\end{tikzpicture}
+\caption{Acoplamento de rede do Módulo 1a com os demais módulos (Contrato de Pacotes v1.1).}
+\label{fig:acoplamento}
+\end{figure}
+
+A Tabela~\ref{tab:acoplamento} resume a relação de cada módulo com a MU.
+
+\begin{table}[H]
+\centering
+\caption{Relação de acoplamento e portas de comunicação do Módulo 1.}
+\label{tab:acoplamento}
+\small
+\begin{tabularx}{\textwidth}{|P{2.9cm}|P{2.6cm}|Y|}
+\hline
+\rowcolor{lightgray}\textbf{Módulo} & \textbf{Porta TCP} & \textbf{Relação com a MU} \\ \hline
+Módulo 1 (MU) & 5100 (servidor) & Recebe \texttt{100/10} do Módulo 2, \texttt{100/11} do Módulo 3 e os \textit{heartbeats} \texttt{1/1} de ambos. \\ \hline
+Módulo 2 (Proteção) & 5200 (cliente) & Recebe \texttt{99/1}, \texttt{99/2} e \texttt{1/1} e avalia as funções ANSI 50/51 no caminho crítico de 42~ms. \\ \hline
+Módulo 3 (Supervisório) & 5300 (cliente) & Recebe \texttt{99/1}, \texttt{99/2}, \texttt{1/1} e a resposta \texttt{100/12}; envia \texttt{100/11} para a porta 5100. \\ \hline
+Módulo 4 (Filtros) & 5400 (cliente) & Recebe \texttt{99/1}, \texttt{99/2} e \texttt{1/1} com campos planos (ex.: \texttt{ia > 15 \&\& idMU == 3}). \\ \hline
+Módulo 6 (Chaves) & 5600 (indireto) & A MU $n$ mede o alimentador ALIM-0$n$, onde está a chave $n$ comandada pelo Módulo 2. \\ \hline
+\end{tabularx}
+\end{table}
+
+\subsection{Produto: Perspectivas e Funções}
+
+Na hierarquia da IEC 61850, o Módulo 1 opera na fronteira entre o \textit{Process Level}
+e o \textit{Process Bus}. Suas funções essenciais são:
+
+\begin{enumerate}
+  \item \textbf{Medição trifásica de corrente:} leitura de \texttt{ia}, \texttt{ib} e
+  \texttt{ic} a 9.600~Hz por fase, decimadas para 4.800~Hz (80 pontos por ciclo).
+  \item \textbf{Filtragem \textit{anti-aliasing} e harmônicas:} filtro RC analógico
+  combinado com decimação digital, preservando até a 4\textsuperscript{a} harmônica
+  (240~Hz) e disponibilizando opcionalmente \texttt{harmA}, \texttt{harmB} e \texttt{harmC}.
+  \item \textbf{Cálculo RMS com remoção de \textit{offset}:} janela de 80 pontos (um
+  ciclo de 60~Hz), deslizante a cada quadro de 20 pontos.
+  \item \textbf{Despacho periódico:} pacote \texttt{99/1} a cada
+  \texttt{intervaloEnvioMs}, no máximo 100~ms.
+  \item \textbf{Detecção de mudança abrupta:} primeiro \texttt{99/2} em até 17~ms após
+  o degrau, depois a cada 1~ms até a corrente normalizar ou chegar \texttt{100/10}
+  com \texttt{comando = 0}.
+  \item \textbf{Parametrização remota:} o pacote \texttt{100/11} altera
+  \texttt{intervaloEnvioMs}, \texttt{habilitado}, \texttt{canalX.ganho},
+  \texttt{canalX.offset} e \texttt{limiarDeltaI}; a MU responde com \texttt{100/12}.
+  \item \textbf{Monitoramento de conectividade:} \textit{heartbeat} \texttt{1/1} a cada
+  1.000~ms, reconexão a cada 500~ms e receptor considerado perdido após 3~s sem pacotes.
+\end{enumerate}
+
+A Figura~\ref{fig:blocos} mostra os blocos funcionais internos de uma MU. O bloco de
+avaliações calcula as estatísticas a cada quadro; o algoritmo de comportamento decide
+o modo de operação e, com ele, a taxa de envio usada pela gerência de pacotes.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small]
+  \node[blk, text width=2.8cm] (aq) at (0,0) {\textbf{Aquisição}\\ ADC1 + DMA};
+  \node[blk, text width=2.8cm] (av) at (3.8,0) {\textbf{Avaliações}\\ RMS e Goertzel};
+  \node[blkd, text width=2.8cm] (al) at (3.8,3.0) {\textbf{Algoritmo de comportamento}\\ máquina de estados};
+  \node[blk, text width=2.8cm] (ge) at (7.6,0) {\textbf{Gerência de pacotes}\\ NDJSON e filas};
+  \node[blk, text width=2.8cm] (pa) at (7.6,3.0) {\textbf{Parametrização remota}\\ valida e aplica};
+  \node[draw=black!70, fill=faixa, rounded corners=3pt, minimum width=1.6cm, minimum height=4.6cm, align=center, font=\footnotesize] (re) at (12.6,1.5) {\textbf{Rede}\\ \textbf{Ethernet}};
+  \draw[seta] (aq) -- (av);
+  \draw[seta] (av) -- (ge);
+  \draw[seta] (av) -- node[rot, left]{$\Delta I$} (al);
+  \draw[seta] ([xshift=10mm]al.south) |- (6.9,1.5) -- node[rot, right, pos=0.4]{taxa de envio} (6.9,0 |- ge.north);
+  \draw[seta] (pa) -- (al);
+  \draw[seta] (re.west |- pa.east) -- node[rot, above]{\texttt{100/10}, \texttt{100/11}} (pa.east);
+  \draw[seta] (ge.east) -- node[rot, below, align=center]{\texttt{99/x}, \texttt{1/1},\\ \texttt{100/12}} (re.west |- ge.east);
+\end{tikzpicture}
+\caption{Diagrama de blocos funcionais internos de uma instância de MU.}
+\label{fig:blocos}
+\end{figure}
+
+\subsection{Restrições do Produto e Considerações}
+
+A Tabela~\ref{tab:restricoes} detalha as restrições arquiteturais e operacionais do Módulo 1a.
+
+\begin{table}[H]
+\centering
+\caption{Restrições de projeto e considerações operacionais.}
+\label{tab:restricoes}
+\small
+\begin{tabularx}{\textwidth}{|c|P{3.6cm}|Y|}
+\hline
+\rowcolor{lightgray}\textbf{Nº} & \textbf{Restrição} & \textbf{Detalhamento técnico} \\ \hline
+1 & Aderência temporal & Amostragem efetiva de 4.800~Hz por fase e orçamento de 17~ms entre o degrau no sinal e o primeiro \texttt{99/2}. \\ \hline
+2 & Escopo de medição e sinalização & As funções 50/51 e o comando \texttt{102/10} cabem ao Módulo 2; a MU não decide o curto-circuito. \\ \hline
+3 & Apenas corrente & A tensão (\texttt{va}, \texttt{vb}, \texttt{vc}) é opcional no contrato e fica fora do escopo, por exigir sensor galvanicamente isolado. \\ \hline
+4 & Faixa de medição & Com \textit{burden} de 33~$\Omega$, o fundo de escala útil é de cerca de 62~A RMS (saturação em 70,7~A). Acima disso o canal satura, mas o degrau ainda é detectado. \\ \hline
+5 & Sincronismo de relógio & \texttt{ts} e \texttt{tsDeteccao} em milissegundos \textit{epoch} UTC, sincronizados por SNTP; latências internas são medidas com relógio monotônico. \\ \hline
+6 & Transporte & TCP com \texttt{TCP\_NODELAY} e uma conexão por receptor, inclusive no modo evento, conforme validado com o professor. \\ \hline
+7 & Placa e pinos & ESP32-DevKitC com módulo W5500 por SPI, montados em placa perfurada. Só o ADC1 suporta aquisição contínua, e ele expõe 6 pinos no módulo WROOM-32. \\ \hline
+\end{tabularx}
+\end{table}
+
+% ===============================================================
+\section{Requisitos do Sistema}
+% ===============================================================
+
+\subsection{Cenários de Uso Operacionais}
+
+A MU muda a cadência de envio conforme o cenário. O que define o cenário é o desvio
+$\Delta I$ entre o valor RMS, recalculado a cada quadro de 20 pontos (cerca de 4,17~ms),
+e uma referência lenta $I_{ref}$ que acompanha a carga (Seção~\ref{sec:detector}). A
+Figura~\ref{fig:cenarios} resume a cadência em cada cenário.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small, x=1cm, y=1cm]
+  % faixas
+  \def\ya{0} \def\yb{2.9}
+  \draw[black!60] (0,\ya) rectangle (3.4,\yb);
+  \fill[faixa] (3.4,\ya) rectangle (7.4,\yb); \draw[black!60] (3.4,\ya) rectangle (7.4,\yb);
+  \fill[faixa] (7.4,\ya) rectangle (11.4,\yb); \draw[black!60] (7.4,\ya) rectangle (11.4,\yb);
+  \draw[black!60] (11.4,\ya) rectangle (14.6,\yb);
+  % títulos
+  \node[align=center, font=\footnotesize] at (1.7,1.85) {\textbf{Cenário 1}\\ \textbf{Normal}\\ \scriptsize \texttt{99/1} a cada $\leq$ 100~ms};
+  \node[align=center, font=\footnotesize] at (5.4,1.85) {\textbf{Cenário 2}\\ \textbf{Transitório}\\ \scriptsize \texttt{99/2} a cada 1~ms (alerta)};
+  \node[align=center, font=\footnotesize] at (9.4,1.85) {\textbf{Cenário 3}\\ \textbf{Evento sustentado}\\ \scriptsize \texttt{99/2} a cada 1~ms};
+  \node[align=center, font=\footnotesize] at (13.0,1.85) {\textbf{Cenário 1}\\ \textbf{Normal}\\ \scriptsize \texttt{99/1} retomado};
+  % pacotes
+  \foreach \x in {0.35,1.15,...,3.2} \draw[black!60, thick] (\x,0) -- (\x,0.8);
+  \foreach \x in {3.55,3.7,...,7.3} \draw[destaque, thick] (\x,0) -- (\x,0.8);
+  \foreach \x in {7.55,7.7,...,11.3} \draw[destaque, thick] (\x,0) -- (\x,0.8);
+  \foreach \x in {11.75,12.55,...,14.5} \draw[black!60, thick] (\x,0) -- (\x,0.8);
+  % marcos
+  \foreach \x in {3.4,7.4,11.4} \draw[black!70] (\x,0) -- (\x,-0.3);
+  \node[rot, align=center, below] at (3.4,-0.3) {degrau de corrente\\ 1\textsuperscript{o} \texttt{99/2} em $\leq$ 17~ms};
+  \node[rot, below] at (7.4,-0.3) {persistência confirmada};
+  \node[rot, below] at (11.4,-0.3) {\texttt{100/10} ou corrente normal};
+\end{tikzpicture}
+\caption{Cadência de envio da MU nos Cenários 1, 2 e 3. Cada traço vertical representa um pacote (esquema fora de escala).}
+\label{fig:cenarios}
+\end{figure}
+
+\begin{enumerate}[label=\alph*)]
+  \item \textbf{Cenário 1 -- Operação em condições normais:} a cada quadro, a MU decima
+  as amostras, atualiza o RMS de 80 pontos e confirma que $|\Delta I|$ está abaixo de
+  \texttt{limiarDeltaI}. Quando o temporizador \texttt{intervaloEnvioMs} vence, despacha
+  o pacote \texttt{99/1} (\texttt{modo = "NORMAL"}) para os três receptores.
+  \item \textbf{Cenário 2 -- Operação em transitórios elétricos:} no primeiro quadro em
+  que $|\Delta I|$ supera o limiar, a MU registra \texttt{tsDeteccao}, entra em alerta e
+  envia \texttt{99/2} (\texttt{modo = "EVENTO"}) a cada 1~ms. Se a variação desaparecer
+  dentro da janela de estabilização, volta ao Cenário 1; se persistir por $N$ quadros
+  consecutivos, passa ao Cenário 3.
+  \item \textbf{Cenário 3 -- Mudança abrupta sustentada ou curto-circuito:} a MU mantém
+  o \texttt{99/2} a cada 1~ms, indicando \texttt{fasesDiscrepantes} e \texttt{tsDeteccao}.
+  A transmissão em 1~ms só é interrompida quando:
+  \begin{itemize}
+    \item chega na porta 5100 um pacote \texttt{100/10} (\texttt{comando = 0}) enviado
+    pelo Módulo 2 informando que o evento foi identificado; ou
+    \item a corrente retorna à faixa de normalidade, respeitando a histerese; ou
+    \item o evento ultrapassa 2~s sem reconhecimento, e o novo patamar passa a ser a
+    referência.
+  \end{itemize}
+\end{enumerate}
+
+Como decisão de projeto, o primeiro \texttt{99/2} sai já no Cenário 2, sem esperar a
+confirmação de persistência. O custo é tráfego extra em falsos alarmes; o ganho é que o
+Módulo 2 recebe dados rápidos dentro do orçamento de 17~ms.
+
+\subsection{Mapa de Requisitos e Validação}
+
+A Tabela~\ref{tab:requisitos} especifica os requisitos de robustez, funcionais e não
+funcionais do Módulo 1a. Valores marcados como ``a confirmar'' são metas propostas,
+a ajustar após a caracterização do ADC (teste T0).
+
+\small
+\begin{longtable}{|P{1.8cm}|c|P{4.1cm}|P{2.1cm}|c|P{3.6cm}|}
+\caption{Mapa de requisitos e métodos de validação do Módulo 1a.}\label{tab:requisitos}\\
+\hline
+\rowcolor{lightgray}\textbf{Classe} & \textbf{ID} & \textbf{Requisito} & \textbf{Origem} & \textbf{Prio.} & \textbf{Método de validação} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{lightgray}\textbf{Classe} & \textbf{ID} & \textbf{Requisito} & \textbf{Origem} & \textbf{Prio.} & \textbf{Método de validação} \\ \hline
+\endhead
+1 -- Robustez & 1.1 & Alimentação redundante AC + DC em barramento ORing, sem reinicializar durante faltas. & Confiabilidade em eventos severos & 1 & Desligar a fonte AC durante envio contínuo; verificar ausência de reinício e \texttt{seq} sem lacunas. \\ \hline
+1 -- Robustez & 1.2 & Descartar JSON malformado ou campos desconhecidos na porta 5100 sem interromper a medição. & Contrato v1.1 & 1 & Enviar linhas truncadas e tipos inválidos; verificar o registro em log e a continuidade do \texttt{99/1}. \\ \hline
+1 -- Robustez & 1.3 & \textit{Task Watchdog} nas tarefas de aquisição e de rede; após reinício, registrar a causa (\texttt{esp\_reset\_reason}). & Modelo TR-01 (WDT das MUs) & 1 & Travar uma tarefa de propósito; medir o tempo até o reinício e a retomada do \texttt{1/1}. \\ \hline
+1 -- Robustez & 1.4 & Receptor lento ou ausente não bloqueia a aquisição nem os demais receptores (envio não bloqueante, fila limitada por conexão). & Tempo real & 1 & Pausar o servidor da porta 5400; verificar cadência inalterada na 5200. \\ \hline
+1 -- Robustez & 1.5 & Nenhuma perda de quadro do DMA do ADC. & Tempo real & 1 & Contador de \textit{overflow} do \textit{pool} em 1~h de operação, incluindo modo evento; esperado zero. \\ \hline
+2 -- Funcional & 2.1 & Amostrar cada fase a 9.600~Hz e decimar para 4.800~Hz efetivos. & IEC 61850-9-2 e Aula STR & 1 & GPIO alternado a cada quadro medido no osciloscópio; contagem de amostras por segundo. \\ \hline
+2 -- Funcional & 2.2 & Estimar as harmônicas de 1\textsuperscript{a} a 4\textsuperscript{a} ordem (60 a 240~Hz) por fase. & Aula STR & 1 & Somar 60~Hz e 240~Hz dos dois canais do gerador; comparar \texttt{harmA} com as amplitudes injetadas. \\ \hline
+2 -- Funcional & 2.3 & RMS de 80 pontos com remoção de \textit{offset}, erro $<$ 2\%. & Aula STR e Contrato v1.1 & 1 & Senoide de amplitude conhecida; comparar com a medição do osciloscópio. \\ \hline
+2 -- Funcional & 2.4 & \texttt{99/1} a cada \texttt{intervaloEnvioMs} ($\leq$ 100~ms), com desvio $\leq$ 1~ms no envio (a confirmar). & Contrato v1.1 & 1 & GPIO a cada envio; histograma do intervalo no osciloscópio e na captura de rede. \\ \hline
+2 -- Funcional & 2.5 & Primeiro \texttt{99/2} em $\leq$ 17~ms após um degrau de amplitude $\geq 2 \cdot$ \texttt{limiarDeltaI}; depois, a cada 1~ms. & Contrato v1.1 & 1 & Osciloscópio com o degrau no CH1 e o GPIO de detecção e envio no CH2 (Seção~\ref{sec:testes}). \\ \hline
+2 -- Funcional & 2.6 & Parar o \texttt{99/2} em $\leq$ 2~ms após receber \texttt{100/10} com \texttt{comando = 0} (a confirmar). & Contrato v1.1 & 1 & Enviar \texttt{100/10} de um cliente de teste; identificar o último \texttt{99/2} na captura. \\ \hline
+2 -- Funcional & 2.7 & Aplicar \texttt{100/11} e responder \texttt{100/12} na porta 5300 em $<$ 100~ms. & Contrato v1.1 & 1 & Alterar \texttt{intervaloEnvioMs}, \texttt{canalA.ganho} e \texttt{habilitado}; medir o tempo até o \texttt{100/12}. \\ \hline
+2 -- Funcional & 2.8 & Com \texttt{habilitado = 0}, suspender \texttt{99/x}, mas manter a medição, o \texttt{1/1} e a porta 5100. & Decisão de projeto & 2 & Desabilitar e reabilitar por \texttt{100/11}; verificar \texttt{1/1} contínuo. \\ \hline
+2 -- Funcional & 2.9 & Limitar o modo evento a 2~s sem \texttt{100/10}, adotando o novo patamar de corrente como referência. & Decisão de projeto & 2 & Aplicar degrau sustentado sem o Módulo 2; verificar o retorno ao \texttt{99/1} após 2~s. \\ \hline
+3 -- Não func. & 3.1 & \textit{Heartbeat} \texttt{1/1} a cada 1~s e reconexão automática a cada 500~ms. & Contrato v1.1 & 1 & Reiniciar o servidor do Módulo 2; medir o restabelecimento ($<$ 1~s). \\ \hline
+3 -- Não func. & 3.2 & \texttt{ts} em milissegundos \textit{epoch} UTC sincronizado por SNTP. & Contrato v1.1 & 2 & Comparar \texttt{ts} com o relógio do PC receptor sincronizado ao mesmo servidor. \\ \hline
+3 -- Não func. & 3.3 & Uso de CPU do Core 1 $\leq$ 50\% no modo evento (a confirmar). & Tempo real & 2 & Estatísticas de tempo de execução do FreeRTOS durante a rajada. \\ \hline
+3 -- Não func. & 3.4 & Ocupação do barramento SPI medida e registrada no modo evento. & Risco (Seção~\ref{sec:spi}) & 2 & Osciloscópio no SCLK e CS do W5500 durante a rajada. \\ \hline
+\end{longtable}
+\normalsize
+
+% ===============================================================
+\section{Elementos de Projeto: Hardware de Medição}
+% ===============================================================
+
+\subsection{Arquitetura do Hardware}
+
+O hardware é montado em uma placa perfurada que serve de base para dois módulos
+prontos (a placa de desenvolvimento ESP32-DevKitC e um módulo Ethernet W5500), os
+módulos de alimentação e o condicionamento analógico dos três canais. O
+condicionamento converte a corrente do secundário de cada TC em uma tensão entre 0~V e
+3,3~V, centrada em 1,65~V, para o ADC1 do ESP32. A Figura~\ref{fig:hardware} mostra a
+cadeia de sinal e a alimentação redundante.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small]
+  \tikzset{hb/.style={blk, text width=3.3cm, minimum height=1.75cm}}
+  \node[hb] (tc) at (0,0)    {\textbf{3 TCs SCT-013}\\ 100~A : 50~mA RMS\\ jacks $J_2$ a $J_4$};
+  \node[hb] (bd) at (4.0,0)  {\textbf{\textit{Burden} e \textit{offset}}\\ 33~$\Omega$ 1\% 1~W\\ referência 1,65~V};
+  \node[hb] (pr) at (8.0,0)  {\textbf{Filtro e proteção}\\ RC 3,3~k$\Omega$ $\cdot$ 100~nF\\ BAT85 aos trilhos};
+  \node[hb] (fi) at (12.0,0) {\textbf{Pinos do ADC1}\\ GPIO 36, 39, 34\\ (+ 35: referência)};
+  \node[hb] (al) at (0,-3.2)    {\textbf{Alimentação}\\ fonte 5~V + 18650\\ ORing 1N5819};
+  \node[hb, draw=destaque, very thick, fill=destaque!8] (es) at (4.0,-3.2) {\textbf{ESP32-DevKitC}\\ 3 $\times$ 9.600~Hz, DMA\\ Core 1: DSP\\ Core 0: rede};
+  \node[hb] (w5) at (8.0,-3.2)  {\textbf{Módulo W5500}\\ SPI (VSPI)\\ RJ45 10/100};
+  \node[hb] (sw) at (12.0,-3.2) {\textbf{Switch / VLAN}\\ receptores\\ 5200, 5300 e 5400};
+  \draw[seta] (tc) -- (bd);
+  \draw[seta] (bd) -- (pr);
+  \draw[seta] (pr) -- (fi);
+  \draw[seta] (fi.south) -- ++(0,-0.7) -| node[rot, above, pos=0.25]{3 canais, 0 a 3,3~V centrados em 1,65~V} (es.north);
+  \draw[seta, dashed] (al) -- (es);
+  \draw[seta] (es) -- (w5);
+  \draw[seta] (w5) -- (sw);
+\end{tikzpicture}
+\caption{Arquitetura física do hardware de medição. A seta tracejada indica alimentação.}
+\label{fig:hardware}
+\end{figure}
+
+Os designadores usados nas figuras e no texto ($R_1$, $C_5$, $U_3$ etc.) são os mesmos
+da lista de materiais (Tabela~\ref{tab:bom}) e do esquemático completo do
+Apêndice~\ref{ap:kicad}. Os nomes de sinais (\texttt{IA\_ADC}, \texttt{VREF\_1V65} etc.)
+são os mesmos usados no firmware.
+
+\subsection{Decisões de Projeto}
+
+A Tabela~\ref{tab:decisoes} registra as escolhas de hardware, a alternativa considerada
+e o motivo da escolha. Em todos os casos foi adotada a opção de menor risco para
+montagem e operação.
+
+\small
+\begin{longtable}{|c|P{2.6cm}|P{3.6cm}|P{2.5cm}|P{4.6cm}|}
+\caption{Decisões de projeto do hardware.}\label{tab:decisoes}\\
+\hline
+\rowcolor{lightgray}\textbf{Nº} & \textbf{Item} & \textbf{Escolha} & \textbf{Alternativa} & \textbf{Justificativa} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{lightgray}\textbf{Nº} & \textbf{Item} & \textbf{Escolha} & \textbf{Alternativa} & \textbf{Justificativa} \\ \hline
+\endhead
+1 & Microcontrolador & ESP32-DevKitC V4 (ESP32-WROOM-32) & Módulo WROOM-32 avulso & Já inclui USB-serial, regulador, botões EN e BOOT e expõe os pinos 34 a 39 do ADC1. Elimina o circuito de gravação e partida. \\ \hline
+2 & Interface Ethernet & Módulo W5500 com RJ45 e transformadores integrados & Chip W5500 avulso & Transformadores de isolação, cristal e trilhas de 100~Mbps já resolvidos no módulo. \\ \hline
+3 & Trilho de 3,3~V do W5500 e do condicionamento & Regulador dedicado LD1117V33 ($U_3$), trilho \texttt{3V3\_A} & 3,3~V da DevKit & Retira os cerca de 130~mA do W5500 do regulador da DevKit, cuja capacidade varia entre fabricantes. \\ \hline
+4 & Fonte reserva & Célula 18650 com carregador TP4056 protegido e elevador MT3608 & Power bank comercial & Power banks desligam com carga baixa e não garantem comutação sem interrupção. \\ \hline
+5 & Prioridade entre fontes & MT3608 ajustado em 4,9~V, abaixo da fonte de 5~V & Tensões iguais & A fonte alimenta toda a carga enquanto presente e a bateria só assume na falta; a bateria carrega normalmente. \\ \hline
+6 & Proteção da entrada do ADC & $R_f$ = 3,3~k$\Omega$ como limitador + 2 diodos BAT85 aos trilhos & Resistor série separado; diodo Zener & Um componente a menos por canal e corrente de grampeamento abaixo de 7~mA mesmo em falta extrema (Seção~\ref{sec:canal}). \\ \hline
+7 & Referência de 1,65~V & Divisor único 2 $\times$ 10~k$\Omega$ com 100~$\mu$F + 100~nF & \textit{Buffer} com amplificador operacional & Acoplamento entre canais de cerca de 0,1\%, sem risco de oscilação do amplificador com carga capacitiva. \\ \hline
+8 & \textit{Burden} & 33~$\Omega$ 1\% 1~W & 20~$\Omega$ & Preserva a resolução em correntes baixas; 1~W dá margem superior a 10 vezes em regime. \\ \hline
+9 & Capacitor do filtro & Poliéster (MKT) 100~nF 5\% & Cerâmico X7R & O X7R varia com a tensão e a temperatura, deslocando $f_c$ de forma diferente entre canais. \\ \hline
+10 & Conexão dos TCs & Jack P2 3,5~mm de placa & Solda direta & O SCT-013 vem com plugue P2; o jack permite trocar o TC e injetar sinal de teste. \\ \hline
+11 & Montagem & Placa perfurada com barras de pinos fêmea para $U_4$ e $U_5$ & PCB fabricada & Montagem imediata e módulos removíveis para manutenção. \\ \hline
+12 & GPIOs de medição & Resistor de 330~$\Omega$ em série nos GPIOs 26 e 27 & Ligação direta & Protege o ESP32 de um curto acidental com a ponta do osciloscópio. \\ \hline
+13 & Escolha de pinos & Pinos de \textit{strapping} 0, 2, 12 e 15 não usados; \textit{pull-up} no GPIO 5 & -- & Garante a partida correta do ESP32 independentemente do estado do W5500. \\ \hline
+\end{longtable}
+\normalsize
+
+\subsection{Alimentação}
+
+A Figura~\ref{fig:alimentacao} mostra o circuito de alimentação. A fonte externa de
+5~V ($J_1$) alimenta o barramento \texttt{5V\_BUS} através de $D_1$ e, ao mesmo tempo,
+carrega a bateria $BT_1$ pelo módulo $U_1$. A bateria alimenta o elevador $U_2$, que
+entra no barramento através de $D_2$.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{circuitikz}[american, font=\footnotesize]
+  \tikzset{mod/.style={draw, rounded corners=2pt, align=center, minimum width=1.9cm,
+           minimum height=1.3cm, font=\scriptsize}}
+  % fontes
+  \node[mod] (J1) at (0,0) {$J_1$\\ fonte 5~V / 2~A\\ (UPS1)};
+  \node[mod, minimum height=1.6cm] (U1) at (2.6,-3.2) {$U_1$\\ TP4056\\ com proteção};
+  \node[mod] (U2) at (5.2,-3.2) {$U_2$\\ MT3608\\ ajuste 4,9~V};
+  \draw (J1.east) -- (2.6,0) node[circ]{};
+  \node[above] at (1.85,0) {\texttt{5V\_AC}};
+  \draw (2.6,0) -- (U1.north);
+  \draw (1.65,-2.8) -- (0.2,-2.8) to[battery1, l_={$BT_1$ (18650)}] (0.2,-3.6) -- (1.65,-3.6);
+  \node[above, font=\tiny] at (1.0,-2.8) {B+};
+  \node[below, font=\tiny] at (1.0,-3.6) {B$-$};
+  \draw (U1.east) -- (U2.west);
+  % ORing
+  \draw (2.6,0) -- (3.6,0) to[D, l={$D_1$}, a={1N5819}] (5.4,0) -- (7.6,0);
+  \draw (U2.east) to[D, l={$D_2$}, a={1N5819}] (7.6,-3.2);
+  \draw (7.6,0) node[circ]{} -- (7.6,-3.2);
+  \node[right] at (7.6,-0.6) {\texttt{5V\_BUS}};
+  \draw (7.6,-1.6) node[circ]{} -- (8.8,-1.6) to[eC, l_={$C_1$}, a^={470~$\mu$F}] (8.8,-3.4) node[ground]{};
+  % carga
+  \draw (7.6,0) -- (10.0,0) node[circ]{};
+  \draw (10.0,0) -- (10.0,1.8) to[nos, l={$JP_1$}] (12.0,1.8) -- (12.4,1.8);
+  \node[mod, minimum width=2.6cm] (U4) at (13.7,1.8) {$U_4$ ESP32-DevKitC\\ pino 5V};
+  \draw (10.0,0) to[short, -*] (10.6,0);
+  \draw (10.6,0) to[eC, l_={$C_2$}, a^={10~$\mu$F}] (10.6,-1.8) node[ground]{};
+  \draw (10.6,0) -- (11.4,0);
+  \node[mod, minimum width=1.6cm] (U3) at (12.2,0) {$U_3$\\ LD1117V33};
+  \draw (U3.south) -- (12.2,-1.8) node[ground]{};
+  \draw (U3.east) -- (13.6,0) node[circ]{} -- (15.6,0) node[circ]{} -- (16.6,0) node[right]{\texttt{3V3\_A}};
+  \draw (13.6,0) to[eC, l_={$C_3$}, a^={10~$\mu$F}] (13.6,-1.8) node[ground]{};
+  \draw (15.6,0) to[C, a^={$C_4$ 100~nF}] (15.6,-1.8) node[ground]{};
+\end{circuitikz}}
+\caption{Circuito de alimentação. Os retornos de GND dos módulos $J_1$, $U_1$, $U_2$ e $U_4$ foram omitidos; todos convergem no terminal negativo de $C_1$.}
+\label{fig:alimentacao}
+\end{figure}
+
+\paragraph{Prioridade entre as fontes.} Com a fonte presente, o barramento fica em
+aproximadamente $5{,}0 - 0{,}35 = 4{,}65$~V. O elevador $U_2$ é ajustado em 4,9~V, o que
+coloca o catodo de $D_2$ em cerca de 4,55~V: $D_2$ fica reversamente polarizado e a
+bateria não fornece corrente, apenas carrega. Na falta da fonte, o barramento cai cerca de
+0,1~V e passa a ser sustentado por $U_2$; o capacitor $C_1$ cobre o tempo de resposta do
+elevador. Assim, a comutação não reinicia o ESP32 (requisito 1.1).
+
+\paragraph{Regulador do trilho analógico.} O LD1117V33 ($U_3$) alimenta o W5500 e o
+condicionamento. Ele dissipa
+\begin{equation}
+P_{U_3} = (V_{BUS} - 3{,}3) \cdot I_{3V3\_A} \approx (4{,}65 - 3{,}3) \cdot 0{,}13 \approx 0{,}18~\text{W},
+\end{equation}
+dispensando dissipador no encapsulamento TO-220. O capacitor de saída $C_3$ de 10~$\mu$F
+é exigido pela folha de dados para a estabilidade do regulador.
+
+\paragraph{Jumper $JP_1$.} Liga o barramento ao pino 5V da DevKit. Deve ser
+\textbf{removido durante a gravação pela USB}, para que a porta USB do computador não
+alimente o barramento e os módulos de carga.
+
+A Tabela~\ref{tab:potencia} resume o consumo estimado. Os valores devem ser medidos em
+bancada com o multímetro em série com $J_1$.
+
+\begin{table}[H]
+\centering
+\caption{Balanço de potência estimado.}
+\label{tab:potencia}
+\small
+\begin{tabularx}{\textwidth}{|Y|P{2.4cm}|P{2.2cm}|P{3.6cm}|}
+\hline
+\rowcolor{lightgray}\textbf{Consumidor} & \textbf{Trilho} & \textbf{Corrente} & \textbf{Origem do valor} \\ \hline
+ESP32-DevKitC (Wi-Fi desligado, 240~MHz, ponte USB-serial) & \texttt{5V\_BUS} & $\approx$ 70~mA & Estimativa; medir \\ \hline
+Módulo W5500 com enlace em 100~Mbps & \texttt{3V3\_A} & $\approx$ 130~mA & Folha de dados do W5500 \\ \hline
+Condicionamento (divisor e três canais) & \texttt{3V3\_A} & $<$ 1~mA & Cálculo \\ \hline
+\textbf{Total no barramento} & \texttt{5V\_BUS} & \textbf{$\approx$ 200~mA} & -- \\ \hline
+Carga da bateria pelo TP4056 & \texttt{5V\_AC} & 1~A & Resistor de programação do módulo \\ \hline
+\end{tabularx}
+\end{table}
+
+A fonte externa precisa fornecer cerca de 1,2~A, o que justifica a especificação de
+5~V / 2~A. Com uma célula de 2.500~mAh (9,25~Wh), considerando a perda em $D_2$ e
+eficiência de 85\% no elevador, a autonomia estimada é de cerca de 8~h.
+
+\subsection{Canal de Medição de Corrente}
+\label{sec:canal}
+
+Os três canais são idênticos. A Figura~\ref{fig:canal} mostra o canal da fase A e a
+Figura~\ref{fig:referencia}, a referência de 1,65~V compartilhada pelos três.
+
+\begin{figure}[H]
+\centering
+\begin{circuitikz}[american, font=\footnotesize]
+  % TC
+  \draw (0,0) to[I, l={$i_s = i_p / 2000$}] (0,3);
+  \node[font=\scriptsize, anchor=east] at (-0.2,3.0) {TC SCT-013-000 (jack $J_2$)};
+  \draw (0,3) -- (2.2,3);
+  \draw (2.2,3) to[R, l_={$R_4$}, a^={33~$\Omega$ 1~W}] (2.2,0) -- (0,0);
+  \node[above] at (1.1,3) {\texttt{IA\_SIG}};
+  \draw (1.1,0) to[short, *-o] (1.1,-0.8) node[below] {\texttt{VREF\_1V65}};
+  % filtro
+  \draw (2.2,3) to[short, *-] (3.0,3) to[R, l={$R_5$}, a={3,3~k$\Omega$ 1\%}] (5.4,3) -- (6.0,3);
+  \draw (6.0,3) node[circ]{} to[C, a^={$C_8$ 100~nF}] (6.0,1.0) node[ground]{};
+  % protecao
+  \draw (6.0,3) -- (9.2,3) node[circ]{};
+  \draw (9.2,3) to[D, l_={$D_3$}] (9.2,4.7) node[above] {\texttt{3V3\_A}};
+  \draw (9.2,1.0) node[ground]{} to[D, l_={$D_4$}] (9.2,3);
+  \draw (8.0,3) node[circ]{} to[short, -o] (8.0,4.0) node[above] {TP4};
+  \draw (9.2,3) -- (10.4,3) node[right] {GPIO 36 (\texttt{IA\_ADC})};
+\end{circuitikz}
+\caption{Canal de corrente da fase A. Os canais B e C são idênticos: ($J_3$, $R_6$, $R_7$, $C_9$, $D_5$, $D_6$, TP5, GPIO 39) e ($J_4$, $R_8$, $R_9$, $C_{10}$, $D_7$, $D_8$, TP6, GPIO 34). $D_3$ a $D_8$ são BAT85.}
+\label{fig:canal}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{circuitikz}[american, font=\footnotesize]
+  \draw (0,4.2) node[above] {\texttt{3V3\_A}} to[R, l_={$R_1$}, a^={10~k$\Omega$ 1\%}] (0,2.1);
+  \draw (0,2.1) to[R, l_={$R_2$}, a^={10~k$\Omega$ 1\%}] (0,0) node[ground]{};
+  \draw (0,2.1) node[circ]{} -- (2.8,2.1) node[circ]{} -- (5.6,2.1) node[circ]{} -- (6.4,2.1);
+  \draw (2.8,2.1) to[eC, a^={$C_5$ 100~$\mu$F}] (2.8,0) node[ground]{};
+  \draw (5.6,2.1) to[C, a^={$C_6$ 100~nF}] (5.6,0) node[ground]{};
+  \draw (0,2.1) -- (-1.0,2.1) node[left, align=right] {\texttt{VREF\_1V65}\\ \scriptsize para $R_4$, $R_6$, $R_8$\\ \scriptsize e TP3};
+  \draw (6.4,2.1) to[R, l={$R_3$}, a={3,3~k$\Omega$ 1\%}] (8.8,2.1) -- (9.6,2.1) node[circ]{};
+  \draw (9.6,2.1) to[C, a^={$C_7$ 100~nF}] (9.6,0) node[ground]{};
+  \draw (9.6,2.1) -- (10.8,2.1) node[right] {GPIO 35 (\texttt{VREF\_ADC})};
+\end{circuitikz}}
+\caption{Referência de 1,65~V compartilhada pelos três canais e sua leitura pelo ADC.}
+\label{fig:referencia}
+\end{figure}
+
+\paragraph{Funcionamento.} O TC se comporta como uma fonte de corrente: a corrente do
+primário $i_p$ é reduzida na relação 1:2000 e circula apenas pela malha formada pelo
+secundário e pelo \textit{burden} $R_4$. A tensão sobre $R_4$ fica sobreposta à
+referência de 1,65~V:
+\begin{equation}
+v_{IA\_SIG} = V_{REF} + \frac{i_p}{2000}\, R_4 .
+\end{equation}
+O filtro $R_5$--$C_8$ limita a banda (Seção~\ref{sec:filtro}), e o capacitor $C_8$, ligado
+diretamente ao pino, fornece a carga que o conversor de aproximações sucessivas consome a
+cada amostragem. O GPIO 35 lê a referência através de um filtro idêntico ($R_3$--$C_7$),
+de modo que o firmware subtrai uma referência com o mesmo atraso dos canais.
+
+\paragraph{Potência no \textit{burden}.} Em regime,
+\begin{equation}
+P_{R_4} = \left(\frac{I_p}{2000}\right)^2 R_4 =
+\begin{cases}
+31{,}7~\text{mW}, & I_p = 62~\text{A}\\
+82{,}5~\text{mW}, & I_p = 100~\text{A}
+\end{cases}
+\end{equation}
+O resistor de 1~W tem margem superior a 10 vezes no pior regime. Em curtos de centenas de
+ampères, o núcleo do TC satura e limita a energia entregue; esse caso é verificado na
+simulação S5 (Seção~\ref{sec:simulacao}).
+
+\paragraph{Proteção em falta.} No caso extremo de 1.000~A no primário sem saturação do
+TC, o pico no \textit{burden} seria $0{,}5 \cdot \sqrt{2} \cdot 33 \approx 23{,}3$~V.
+Como $R_5$ limita a corrente que chega aos diodos,
+\begin{equation}
+i_{D_3} \approx \frac{(1{,}65 + 23{,}3) - (3{,}3 + 0{,}35)}{3.300} \approx 6{,}5~\text{mA},
+\end{equation}
+bem abaixo do limite de 200~mA do BAT85. O pino fica grampeado em cerca de 3,65~V,
+ligeiramente acima do máximo absoluto do ESP32 (3,6~V), mas com corrente limitada e
+apenas durante a falta; na prática, a saturação do TC reduz esse valor.
+
+\paragraph{Acoplamento pela referência.} A corrente de cada canal que passa por
+$R_5$--$C_8$ retorna pela referência. Em 60~Hz, a impedância da referência é dominada por
+$C_5$:
+\begin{equation}
+|Z_{REF}| \approx \frac{1}{2\pi \cdot 60 \cdot 100~\mu\text{F}} \approx 26{,}5~\Omega,
+\qquad
+i_{canal} \approx \frac{1{,}45~\text{V}}{\left|R_5 + \frac{1}{j\omega C_8}\right|} \approx 54~\mu\text{A}.
+\end{equation}
+A ondulação resultante na referência é de cerca de 1,4~mV de pico, ou 0,1\% do fundo de
+escala, desprezível frente ao erro de 2\% do requisito 2.3. O mesmo filtro atenua o ruído
+do trilho \texttt{3V3\_A} com frequência de corte de
+$1/(2\pi \cdot 5~\text{k}\Omega \cdot 100~\mu\text{F}) \approx 0{,}32$~Hz. Em
+contrapartida, a referência leva cerca de $5\tau = 5 \cdot 5~\text{k}\Omega \cdot
+100~\mu\text{F} = 2{,}5$~s para estabilizar após ligar; por isso o estado E1 aguarda 3~s
+antes de avaliar eventos.
+
+\subsection{Faixa de Medição}
+
+O fundo de escala útil é limitado pela excursão que o ADC lê com boa linearidade.
+Adotando $\pm$1,45~V em torno de 1,65~V, para deixar margem às regiões não lineares
+nos extremos do ADC, a corrente máxima no primário é:
+\begin{equation}
+V_{pk} = \frac{\sqrt{2}\, I_{RMS}}{2000}\, R_4 \leq 1{,}45~\text{V}
+\quad\Rightarrow\quad
+I_{RMS,\max} = \frac{1{,}45 \cdot 2000}{\sqrt{2} \cdot 33} \approx 62~\text{A}
+\end{equation}
+
+A saturação elétrica ocorre em 70,7~A RMS, quando o pico atinge 1,65~V. Optou-se por
+manter o \textit{burden} de 33~$\Omega$: a faixa de até 62~A preserva a resolução em
+correntes baixas e, acima dela, o canal satura, mas o degrau continua detectável, que é
+o que o modo evento exige. A margem exata sai da caracterização do ADC (teste T0).
+
+\subsection{Filtro Anti-aliasing e Sobreamostragem}
+\label{sec:filtro}
+
+Com a fundamental em $f_1$ = 60~Hz, a 4\textsuperscript{a} harmônica situa-se em
+$f_4 = 4 \times 60 = 240$~Hz. O filtro RC passivo de 1\textsuperscript{a} ordem, com
+$R_f$ = 3,3~k$\Omega$ e $C_f$ = 100~nF ($R_5$ e $C_8$ na fase A), tem frequência de corte:
+\begin{equation}
+f_c = \frac{1}{2\pi R_f C_f} = \frac{1}{2\pi \cdot 3.300~\Omega \cdot 100 \times 10^{-9}~\text{F}} \approx 482{,}3~\text{Hz}
+\end{equation}
+\begin{equation}
+|H(f)| = \frac{1}{\sqrt{1 + (f/f_c)^2}}
+\end{equation}
+
+Em 240~Hz o ganho é 0,896 ($-$0,95~dB), compensado por \texttt{canalX.ganho}. Um RC de
+1\textsuperscript{a} ordem sozinho, porém, atenua pouco perto de Nyquist. Por isso o
+ADC amostra cada fase a 9.600~Hz e o firmware decima por 2, tirando a média de pares
+de amostras. Essa média é um filtro digital com resposta $|\cos(\pi f / 9.600)|$, que se
+anula em 4.800~Hz. A Figura~\ref{fig:filtro} compara as duas respostas e a
+Tabela~\ref{tab:atenuacao} resume os pontos relevantes.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{semilogxaxis}[
+  width=14cm, height=7.2cm,
+  xmin=10, xmax=12000, ymin=-50, ymax=3,
+  xlabel={Frequência (Hz)}, ylabel={Ganho (dB)},
+  grid=both, grid style={black!12}, major grid style={black!20},
+  legend pos=south west, legend style={font=\footnotesize, draw=black!30},
+  tick label style={font=\footnotesize}, label style={font=\small},
+]
+  \addplot[domain=10:12000, samples=300, thick, black!70]
+    {20*log10(1/sqrt(1+(x/482.3)^2))};
+  \addlegendentry{RC ($f_c \approx$ 482~Hz)}
+  \addplot[domain=10:4795, samples=400, thick, destaque, dashed]
+    {20*log10(1/sqrt(1+(x/482.3)^2)) + 20*log10(abs(cos(deg(pi*x/9600))))};
+  \addlegendentry{RC + decimação por média de pares}
+  \addplot[only marks, mark=*, mark size=1.6pt, black] coordinates {(240,-0.95) (4560,-19.6) (9360,-25.8)};
+\end{semilogxaxis}
+\end{tikzpicture}
+\caption{Resposta em frequência do filtro RC e do conjunto RC com decimação. Os marcadores indicam 240~Hz, 4.560~Hz e 9.360~Hz (Tabela~\ref{tab:atenuacao}).}
+\label{fig:filtro}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Atenuação do filtro RC nas frequências relevantes.}
+\label{tab:atenuacao}
+\small
+\begin{tabularx}{\textwidth}{|P{2.4cm}|Y|P{2.8cm}|}
+\hline
+\rowcolor{lightgray}\textbf{Frequência} & \textbf{Significado} & \textbf{Atenuação do RC} \\ \hline
+240~Hz & 4\textsuperscript{a} harmônica (banda útil) & $-$0,95~dB \\ \hline
+2.400~Hz & Nyquist se a amostragem fosse direta a 4.800~Hz & $-$14,1~dB \\ \hline
+4.560~Hz & Dobraria sobre 240~Hz com $f_s$ = 4.800~Hz & $-$19,6~dB \\ \hline
+9.360~Hz & Dobra sobre 240~Hz com $f_s$ = 9.600~Hz & $-$25,8~dB \\ \hline
+\end{tabularx}
+\end{table}
+
+Os conteúdos entre 4.560~Hz e 4.800~Hz, que após a decimação dobrariam sobre a banda de
+0 a 240~Hz, recebem a atenuação do RC (cerca de $-$20~dB) somada à da média de pares
+(abaixo de $-$22~dB), chegando a cerca de $-$42~dB no total.
+
+
+\subsection{Interligação entre ESP32 e W5500}
+
+A Tabela~\ref{tab:ligacoes} lista todas as ligações da DevKit ($U_4$). O W5500 ($U_5$)
+usa o barramento VSPI, que no ESP32 corresponde aos pinos padrão 18, 19 e 23.
+
+\begin{table}[H]
+\centering
+\caption{Lista de ligações do ESP32-DevKitC ($U_4$).}
+\label{tab:ligacoes}
+\small
+\begin{tabularx}{\textwidth}{|P{2.9cm}|P{2.6cm}|P{3.2cm}|Y|}
+\hline
+\rowcolor{lightgray}\textbf{Sinal} & \textbf{Pino de $U_4$} & \textbf{Destino} & \textbf{Observação} \\ \hline
+\texttt{IA\_ADC} & GPIO 36 (ADC1 CH0) & $R_5$, $C_8$, $D_3$, $D_4$ & Fase A; pino só de entrada \\ \hline
+\texttt{IB\_ADC} & GPIO 39 (ADC1 CH3) & $R_7$, $C_9$, $D_5$, $D_6$ & Fase B; pino só de entrada \\ \hline
+\texttt{IC\_ADC} & GPIO 34 (ADC1 CH6) & $R_9$, $C_{10}$, $D_7$, $D_8$ & Fase C; pino só de entrada \\ \hline
+\texttt{VREF\_ADC} & GPIO 35 (ADC1 CH7) & $R_3$, $C_7$ & Leitura da referência \\ \hline
+\texttt{W5500\_SCLK} & GPIO 18 & $U_5$ SCLK & Fios curtos ($<$ 10~cm) \\ \hline
+\texttt{W5500\_MOSI} & GPIO 23 & $U_5$ MOSI & -- \\ \hline
+\texttt{W5500\_MISO} & GPIO 19 & $U_5$ MISO & -- \\ \hline
+\texttt{W5500\_CS} & GPIO 5 & $U_5$ SCSn; $R_{10}$ para \texttt{3V3\_MCU} & Pino de \textit{strapping}: o \textit{pull-up} garante nível alto na partida \\ \hline
+\texttt{W5500\_INT} & GPIO 4 & $U_5$ INTn & Ativo em nível baixo \\ \hline
+\texttt{W5500\_RST} & GPIO 25 & $U_5$ RSTn; $R_{11}$ para \texttt{3V3\_A} & Mantém o W5500 fora de \textit{reset} enquanto o ESP32 inicia \\ \hline
+\texttt{DBG\_MEAS} & GPIO 26 & $R_{12}$ (330~$\Omega$) $\rightarrow$ TP7 & Detecção e envio (teste T2) \\ \hline
+\texttt{DBG\_FRAME} & GPIO 27 & $R_{13}$ (330~$\Omega$) $\rightarrow$ TP8 & Quadro do DMA (teste T0) \\ \hline
+\texttt{5V\_BUS} & 5V & $JP_1$ & Remover $JP_1$ ao gravar pela USB \\ \hline
+\texttt{3V3\_MCU} & 3V3 & $R_{10}$ & Saída do regulador da DevKit; não alimenta outras cargas \\ \hline
+\texttt{3V3\_A} & -- & $U_5$ 3V3, $R_1$, $R_{11}$, catodos de $D_3$, $D_5$, $D_7$ & Saída de $U_3$; desacoplado por $C_{11}$ e $C_{12}$ junto a $U_5$ \\ \hline
+\texttt{GND} & GND & Todos & Retornos analógicos ligados em estrela no negativo de $C_1$ \\ \hline
+\end{tabularx}
+\end{table}
+
+\subsection{Lista de Materiais}
+
+\small
+\begin{longtable}{|P{2.4cm}|c|P{4.4cm}|P{5.6cm}|}
+\caption{Lista de materiais do Módulo 1a.}\label{tab:bom}\\
+\hline
+\rowcolor{lightgray}\textbf{Designador} & \textbf{Qtd.} & \textbf{Componente} & \textbf{Função} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{lightgray}\textbf{Designador} & \textbf{Qtd.} & \textbf{Componente} & \textbf{Função} \\ \hline
+\endhead
+\multicolumn{4}{|l|}{\cellcolor{faixa}\textit{Alimentação}} \\ \hline
+$J_1$ & 1 & Conector P4 fêmea 5,5 $\times$ 2,1~mm & Entrada da fonte externa \\ \hline
+-- & 1 & Fonte 5~V / 2~A isolada, plugue P4 & Fonte principal (UPS1) \\ \hline
+$U_1$ & 1 & Módulo TP4056 com proteção (DW01A + FS8205A) & Carga da bateria a 1~A \\ \hline
+$BT_1$ & 1 & Célula Li-Ion 18650, $\geq$ 2.500~mAh, com suporte & Fonte reserva (UPS2) \\ \hline
+$U_2$ & 1 & Módulo elevador MT3608 & Saída ajustada em 4,9~V \\ \hline
+$D_1$, $D_2$ & 2 & 1N5819 (Schottky, 1~A, 40~V) & ORing das fontes \\ \hline
+$C_1$ & 1 & Eletrolítico 470~$\mu$F 16~V & Reserva durante a comutação \\ \hline
+$JP_1$ & 1 & Barra de pinos 2 vias + \textit{jumper} & Liga o barramento à DevKit \\ \hline
+$U_3$ & 1 & LD1117V33 (TO-220) & Regulador 3,3~V do trilho \texttt{3V3\_A} \\ \hline
+$C_2$, $C_3$ & 2 & Eletrolítico 10~$\mu$F 16~V & Entrada e saída de $U_3$ \\ \hline
+$C_4$ & 1 & Cerâmico 100~nF & Desacoplamento de \texttt{3V3\_A} \\ \hline
+\multicolumn{4}{|l|}{\cellcolor{faixa}\textit{Referência de 1,65~V}} \\ \hline
+$R_1$, $R_2$ & 2 & 10~k$\Omega$ 1\% filme metálico & Divisor da referência \\ \hline
+$C_5$ & 1 & Eletrolítico 100~$\mu$F 16~V & Filtro e baixa impedância em 60~Hz \\ \hline
+$C_6$ & 1 & Cerâmico 100~nF & Desacoplamento em alta frequência \\ \hline
+$R_3$ & 1 & 3,3~k$\Omega$ 1\% & Filtro da leitura da referência \\ \hline
+$C_7$ & 1 & Poliéster 100~nF 5\% & Filtro da leitura da referência \\ \hline
+\multicolumn{4}{|l|}{\cellcolor{faixa}\textit{Canais de corrente (A, B, C)}} \\ \hline
+$J_2$, $J_3$, $J_4$ & 3 & Jack P2 3,5~mm fêmea estéreo de placa & Conexão dos TCs \\ \hline
+-- & 3 & TC SCT-013-000 (100~A : 50~mA) & Sensores de corrente \\ \hline
+$R_4$, $R_6$, $R_8$ & 3 & 33~$\Omega$ 1\% 1~W filme metálico & \textit{Burden} \\ \hline
+$R_5$, $R_7$, $R_9$ & 3 & 3,3~k$\Omega$ 1\% 0,25~W & $R_f$ do filtro e limitador da proteção \\ \hline
+$C_8$, $C_9$, $C_{10}$ & 3 & Poliéster (MKT) 100~nF 5\% & $C_f$ do filtro \\ \hline
+$D_3$ a $D_8$ & 6 & BAT85 (Schottky, DO-35) & Grampeamento aos trilhos \\ \hline
+\multicolumn{4}{|l|}{\cellcolor{faixa}\textit{Processamento e rede}} \\ \hline
+$U_4$ & 1 & ESP32-DevKitC V4 (ESP32-WROOM-32) & Aquisição, processamento e protocolo \\ \hline
+$U_5$ & 1 & Módulo W5500 com RJ45 (ex.: WIZ850io, USR-ES1) & Interface Ethernet 10/100 \\ \hline
+$C_{11}$ & 1 & Eletrolítico 10~$\mu$F 16~V & Desacoplamento junto a $U_5$ \\ \hline
+$C_{12}$ & 1 & Cerâmico 100~nF & Desacoplamento junto a $U_5$ \\ \hline
+$R_{10}$, $R_{11}$ & 2 & 10~k$\Omega$ & \textit{Pull-ups} de \texttt{W5500\_CS} e \texttt{W5500\_RST} \\ \hline
+$R_{12}$, $R_{13}$ & 2 & 330~$\Omega$ & Série nos GPIOs de medição \\ \hline
+\multicolumn{4}{|l|}{\cellcolor{faixa}\textit{Montagem}} \\ \hline
+TP1 a TP10 & 10 & Terminal de teste (pino torneado ou laço de fio) & Pontos de medição (Tabela~\ref{tab:tps}) \\ \hline
+-- & 1 & Placa perfurada de cerca de 10 $\times$ 15~cm & Base da montagem \\ \hline
+-- & -- & Barras de pinos fêmea & Encaixe de $U_4$ e $U_5$ \\ \hline
+\end{longtable}
+\normalsize
+
+\subsection{Pontos de Teste}
+
+\begin{table}[H]
+\centering
+\caption{Pontos de teste e valores esperados.}
+\label{tab:tps}
+\small
+\begin{tabularx}{\textwidth}{|c|P{2.8cm}|P{3.6cm}|Y|}
+\hline
+\rowcolor{lightgray}\textbf{TP} & \textbf{Sinal} & \textbf{Valor esperado} & \textbf{Uso} \\ \hline
+TP1 & \texttt{5V\_BUS} & 4,55 a 4,7~V & Verificar a comutação das fontes (T7) \\ \hline
+TP2 & \texttt{3V3\_A} & 3,3~V $\pm$ 2\% & Conferir o regulador $U_3$ \\ \hline
+TP3 & \texttt{VREF\_1V65} & 1,65~V, ondulação $<$ 5~mV & Referência; terra do osciloscópio em T1 e T2 \\ \hline
+TP4 a TP6 & \texttt{IA/IB/IC\_ADC} & 0,2 a 3,1~V, centrado em 1,65~V & Sinal na entrada do ADC (T1, T2) \\ \hline
+TP7 & \texttt{DBG\_MEAS} & Pulso de 0 a 3,3~V & Detecção e envio do primeiro \texttt{99/2} (T2) \\ \hline
+TP8 & \texttt{DBG\_FRAME} & Onda quadrada, meio período 4,17~ms & Período do quadro do DMA (T0) \\ \hline
+TP9, TP10 & \texttt{GND} & 0~V & Terra das medições, exceto T1 e T2 \\ \hline
+\end{tabularx}
+\end{table}
+
+\subsection{Simulação do Condicionamento}
+\label{sec:simulacao}
+
+Antes da montagem, o canal e a referência são simulados no ngspice, integrado ao KiCad.
+O TC é modelado como uma fonte de corrente senoidal de amplitude
+$\sqrt{2}\, I_p / 2000$, e os diodos usam o modelo SPICE do fabricante. A
+Tabela~\ref{tab:simulacoes} lista as simulações e o resultado esperado de cada uma, a
+partir dos cálculos desta seção.
+
+\begin{table}[H]
+\centering
+\caption{Simulações do condicionamento no ngspice.}
+\label{tab:simulacoes}
+\small
+\begin{tabularx}{\textwidth}{|c|P{3.0cm}|P{4.0cm}|Y|}
+\hline
+\rowcolor{lightgray}\textbf{ID} & \textbf{Análise} & \textbf{Condição} & \textbf{Resultado esperado} \\ \hline
+S1 & Ponto de operação (\texttt{.op}) & Sem corrente no TC & \texttt{IA\_ADC} = \texttt{VREF\_1V65} = 1,65~V $\pm$ 1\% \\ \hline
+S2 & Frequência (\texttt{.ac}) & Fonte de 1~V no lugar do TC & $-$0,95~dB em 240~Hz; $-$19,6~dB em 4.560~Hz; $-$25,8~dB em 9.360~Hz \\ \hline
+S3 & Transitório (\texttt{.tran}) & $I_p$ = 30~A, 60~Hz, três fases & Excursão de \texttt{IA\_ADC} entre 0,2 e 3,1~V; ondulação em \texttt{VREF\_1V65} $<$ 5~mV \\ \hline
+S4 & Varredura (\texttt{.step}) & $I_p$ = 30, 62, 71 e 100~A & Grampeamento a partir de cerca de 70~A \\ \hline
+S5 & Falta extrema & $I_p$ = 1.000~A & $i_{D_3} \approx$ 6,5~mA; \texttt{IA\_ADC} $\leq$ 3,7~V \\ \hline
+S6 & Degrau & $I_p$ de 10 para 40~A em $t$ = 50~ms & Atraso do filtro ($\tau$ = 0,33~ms) desprezível frente ao quadro de 4,17~ms \\ \hline
+\end{tabularx}
+\end{table}
+
+% ===============================================================
+\section{Firmware de Aquisição e Processamento}
+% ===============================================================
+
+\subsection{Aquisição por DMA e Decimação}
+
+O \textit{driver} \texttt{adc\_continuous} do ESP-IDF amostra os 3 canais do ADC1 a
+28.800~Hz agregados (9.600~Hz por fase) e entrega quadros pelo DMA. Cada quadro tem 40
+amostras por fase, que viram 20 após a decimação: um quadro a cada 4,17~ms. A
+Tabela~\ref{tab:adc} resume a configuração.
+
+\begin{table}[H]
+\centering
+\caption{Configuração do ADC em modo contínuo.}
+\label{tab:adc}
+\small
+\begin{tabularx}{\textwidth}{|P{3.4cm}|P{3.0cm}|Y|}
+\hline
+\rowcolor{lightgray}\textbf{Parâmetro} & \textbf{Valor} & \textbf{Justificativa} \\ \hline
+Frequência agregada & 28.800~Hz & 3 canais $\times$ 9.600~Hz. A taxa direta de 14.400~Hz ficaria abaixo do mínimo do \textit{driver} no ESP32 (cerca de 20~kHz; confirmar em \texttt{soc\_caps.h}). \\ \hline
+Atenuação & \texttt{ADC\_ATTEN\_DB\_12} & Faixa de aproximadamente 0 a 3,1~V; a constante antiga \texttt{DB\_11} foi descontinuada. \\ \hline
+Tamanho do quadro & 240 bytes & 120 conversões $\times$ 2 bytes (formato TYPE1 do ESP32; confirmar na versão do IDF). \\ \hline
+Período do quadro & 4,17~ms & Granularidade do detector, que entra no orçamento de 17~ms. \\ \hline
+Calibração & Esquema por eFuse & Converte os códigos do ADC em mV antes do cálculo RMS. \\ \hline
+\end{tabularx}
+\end{table}
+
+Com o canal opcional de referência (4 canais), a frequência agregada sobe para
+38.400~Hz e o quadro para 320 bytes.
+
+\subsection{RMS Deslizante e Harmônicas}
+
+Cada fase mantém um \textit{buffer} circular de 80 pontos, que corresponde a um ciclo
+de 60~Hz a 4.800~Hz. A cada quadro entram 20 pontos novos e o valor eficaz é
+recalculado com remoção de \textit{offset} e calibração:
+\begin{equation}
+I_{RMS,x} = G_x \sqrt{\frac{1}{N}\sum_{k=1}^{N}\left(i_x[k] - \bar{i}_x\right)^2} + O_x,
+\qquad N = 80,\; x \in \{A, B, C\}
+\end{equation}
+onde $G_x$ é o parâmetro \texttt{canalX.ganho} (padrão 1,0) e $O_x$ é
+\texttt{canalX.offset} (padrão 0,0).
+
+Como a janela cobre exatamente um ciclo, o RMS não oscila e as harmônicas de
+1\textsuperscript{a} a 4\textsuperscript{a} ordem caem exatamente nos \textit{bins}
+$k = 1$ a 4 da DFT, sem vazamento espectral. O algoritmo de Goertzel calcula apenas
+esses 4 \textit{bins}, a um custo proporcional a $4N$ operações por fase. O contrato
+admite harmônicas até a 10\textsuperscript{a}, mas acima da 4\textsuperscript{a} o
+filtro RC as atenua. Se a taxa real do ADC não for exatamente 9.600~Hz, a janela deixa
+de cobrir um ciclo inteiro; por isso o teste T0 mede a taxa efetiva antes de fixar $N$.
+
+\subsection{Máquina de Estados da MU}
+
+A lógica de controle de cada MU segue a máquina de estados finitos da
+Figura~\ref{fig:fsm}. A cada quadro, os estados E4 e E5 recalculam as medidas e
+escolhem o modo de envio.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small]
+  \tikzset{st/.style={blk, text width=3.7cm, minimum height=1.45cm},
+           std/.style={st, draw=destaque, very thick, fill=destaque!8}}
+  \def\cA{0} \def\cB{5.4} \def\cC{10.8}
+  \node[st]  (e1) at (\cA,0)    {\textbf{E1 $\cdot$ Inicialização}\\ \scriptsize carrega parâmetros (NVS)\\ \scriptsize verifica ADC e link};
+  \node[st]  (e3) at (\cB,0)    {\textbf{E3 $\cdot$ Conexões TCP}\\ \scriptsize servidor :5100\\ \scriptsize clientes 5200, 5300, 5400};
+  \node[st]  (e2) at (\cA,-2.6) {\textbf{E2 $\cdot$ Erro de rede}\\ \scriptsize medição continua\\ \scriptsize retenta a cada 500~ms};
+  \node[st]  (e4) at (\cB,-2.6) {\textbf{E4 $\cdot$ Medidas}\\ \scriptsize quadro DMA de 20 pontos\\ \scriptsize decima, RMS e Goertzel};
+  \node[st]  (e9) at (\cC,-2.6) {\textbf{E9 $\cdot$ Desabilitado}\\ \scriptsize suspende \texttt{99/x}\\ \scriptsize mantém \texttt{1/1} e :5100};
+  \node[std] (e5) at (\cB,-5.2) {\textbf{E5 $\cdot$ Avalia evento}\\ \scriptsize $\Delta I = |I_{RMS} - I_{ref}|$\\ \scriptsize persistência e histerese};
+  \node[st]  (e6) at (\cA,-7.8) {\textbf{E6 $\cdot$ Normal}\\ \scriptsize \texttt{99/1}, modo NORMAL\\ \scriptsize a cada \texttt{intervaloEnvioMs}};
+  \node[st]  (e7) at (\cB,-7.8) {\textbf{E7 $\cdot$ Transitório}\\ \scriptsize \texttt{99/2} a cada 1~ms\\ \scriptsize registra \texttt{tsDeteccao}};
+  \node[st]  (e8) at (\cC,-7.8) {\textbf{E8 $\cdot$ Evento sustentado}\\ \scriptsize \texttt{99/2} a cada 1~ms\\ \scriptsize com \texttt{fasesDiscrepantes}};
+  \node[blk, text width=14.4cm, minimum height=1.1cm] (e10) at (\cB,-10.2) {\textbf{E10 $\cdot$ Envio de pacote}\\ \scriptsize se o prazo do modo venceu: incrementa \texttt{seq}, preenche \texttt{ts} e enfileira em cada conexão sem bloquear};
+  % transições
+  \draw[seta] (e1) -- (e3);
+  \draw[seta] ([xshift=-6mm]e1.south) -- node[rot, left]{sem link} ([xshift=-6mm]e2.north);
+  \draw[seta] ([xshift=6mm]e2.north) -- node[rot, right]{link ok} ([xshift=6mm]e1.south);
+  \draw[seta] ([xshift=-6mm]e3.south) -- ([xshift=-6mm]e4.north);
+  \draw[seta] (e4) -- node[rot, above]{link caiu} (e2);
+  \draw[seta] ([yshift=2.5mm]e4.east) -- node[rot, above]{hab.~= 0} ([yshift=2.5mm]e9.west);
+  \draw[seta] ([yshift=-2.5mm]e9.west) -- node[rot, below]{hab.~= 1} ([yshift=-2.5mm]e4.east);
+  \draw[seta] (e4) -- (e5);
+  \draw[seta] (e5.west) -| node[rot, above, pos=0.3]{estável, \texttt{100/10} ou 2~s} (e6.north);
+  \draw[seta] (e5) -- node[rot, right]{$\Delta I > L$} (e7);
+  \draw[seta] (e5.east) -| node[rot, above, pos=0.3]{$\Delta I > L$ por $N$ quadros} (e8.north);
+  \draw[seta] (e6.south) -- (e6.south |- e10.north);
+  \draw[seta] (e7.south) -- (e7.south |- e10.north);
+  \draw[seta] (e8.south) -- (e8.south |- e10.north);
+  \draw[seta] (e10.east) -- ++(0.5,0) |- node[rot, above, pos=0.75]{próximo quadro} ($(e4.north)+(0.6,0.5)$) -- ([xshift=6mm]e4.north);
+\end{tikzpicture}
+\caption{Máquina de estados finitos de uma instância de MU (E1 a E10).}
+\label{fig:fsm}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{E1 (Inicialização):} carrega ganho, \textit{offset}, limiares e intervalo
+  de envio da memória não volátil (NVS), verifica o ADC e o link Ethernet e aguarda
+  3~s para a referência de 1,65~V estabilizar. Com link, segue para E3; sem link, para E2.
+  \item \textbf{E2 (Erro de rede):} a medição continua, mas o envio fica suspenso;
+  nova tentativa a cada 500~ms. Pode ser alcançado a partir de E1 ou de E4.
+  \item \textbf{E3 (Conexões TCP):} abre o servidor na porta 5100 e conecta como cliente
+  nas portas 5200, 5300 e 5400 com \texttt{TCP\_NODELAY = true}.
+  \item \textbf{E4 (Medidas):} consome um quadro do DMA, decima, atualiza RMS e
+  harmônicas e sinaliza o \textit{watchdog}. Se \texttt{habilitado = 0}, vai para E9.
+  \item \textbf{E5 (Avalia evento):} calcula
+  $\Delta I = |I_{RMS}(k) - I_{ref}|$ por fase, compara com \texttt{limiarDeltaI} e
+  escolhe o modo E6, E7 ou E8 (Seção~\ref{sec:detector}).
+  \item \textbf{E6 (Normal):} prepara o \texttt{99/1} com \texttt{modo = "NORMAL"}.
+  \item \textbf{E7 (Transitório):} registra \texttt{tsDeteccao} no primeiro quadro acima
+  do limiar e prepara o \texttt{99/2}. Se $\Delta I$ continuar acima do limiar por mais
+  $N$ quadros, o modo passa a E8; se cair abaixo da histerese, volta a E6.
+  \item \textbf{E8 (Evento sustentado):} prepara o \texttt{99/2} com
+  \texttt{fasesDiscrepantes}. Retorna a E6 ao receber \texttt{100/10} com
+  \texttt{comando = 0}, após $M$ quadros abaixo da histerese ou após 2~s em evento.
+  \item \textbf{E9 (Desabilitado):} suspende os pacotes \texttt{99/x}, mas mantém a
+  medição, o \texttt{1/1} e a porta 5100. Retorna a E4 com \texttt{habilitado = 1}.
+  Este estado dá semântica ao parâmetro \texttt{habilitado} do contrato.
+  \item \textbf{E10 (Envio de pacote):} incrementa \texttt{seq}, preenche \texttt{ts}
+  e coloca o pacote na fila de cada conexão, retornando a E4 no próximo quadro.
+\end{itemize}
+
+\subsection{Algoritmo de Detecção de Eventos}
+\label{sec:detector}
+
+A detecção não compara quadros consecutivos entre si. Como o RMS é calculado sobre 80
+pontos e cada quadro troca apenas 20 deles, um degrau leva quatro quadros para aparecer
+por inteiro no RMS, e a diferença entre quadros consecutivos volta a zero mesmo com a
+corrente alterada. Por isso, cada fase compara o RMS atual com uma referência lenta
+$I_{ref}$, que acompanha as variações normais de carga:
+\begin{equation}
+\Delta I(k) = \left| I_{RMS}(k) - I_{ref} \right|, \qquad
+I_{ref} \leftarrow I_{ref} + \alpha \left( I_{RMS}(k) - I_{ref} \right) \text{ somente em E6.}
+\end{equation}
+
+Para um degrau de amplitude $D$ a partir de $I_0$, após $j$ quadros o RMS vale
+aproximadamente $I_0 + D\, j / 4$. A detecção ocorre quando $\Delta I > L$, ou seja,
+quando $j > 4L/D$. Assim, degraus de pelo menos $2L$ são detectados em até 3 quadros
+(12,5~ms) e degraus de pelo menos $4L$, em até 2 quadros (8,3~ms). A
+Tabela~\ref{tab:detector} reúne os parâmetros do detector.
+
+\begin{table}[H]
+\centering
+\caption{Parâmetros do detector de eventos.}
+\label{tab:detector}
+\small
+\begin{tabularx}{\textwidth}{|P{3.3cm}|P{4.2cm}|Y|}
+\hline
+\rowcolor{lightgray}\textbf{Parâmetro} & \textbf{Valor} & \textbf{Função} \\ \hline
+$L$ (\texttt{limiarDeltaI}) & Padrão de fábrica: 6~A (10\% do fundo de escala); valor final definido no teste T2 & Limiar de detecção, alterável por \texttt{100/11} \\ \hline
+$N$ (confirmação) & 2 quadros (8,3~ms) após a detecção & Passagem de E7 para E8 \\ \hline
+$M$ (saída) & 4 quadros (16,7~ms), uma janela completa & Quadros abaixo da histerese para retornar a E6 \\ \hline
+Histerese & $0{,}9\,L$ & Evita alternância entre modos perto do limiar \\ \hline
+$\alpha$ & 1/64 por quadro ($\tau \approx$ 0,27~s) & Velocidade com que $I_{ref}$ acompanha a carga \\ \hline
+$T_{\max}$ & 2~s & Tempo máximo em evento sem \texttt{100/10}; depois, o novo patamar vira referência \\ \hline
+\end{tabularx}
+\end{table}
+
+O limite $T_{\max}$ cobre o caso em que o Módulo 2 está ausente ou não reconhece o evento:
+sem ele, uma mudança permanente de carga manteria a MU enviando 3.000 pacotes por
+segundo indefinidamente. Uma falta real é eliminada pela proteção em bem menos de 2~s.
+
+O Código~\ref{lst:detector} mostra o algoritmo executado por fase a cada quadro, no
+estado E5. O modo da MU é o mais severo entre as três fases, e \texttt{fasesDiscrepantes}
+lista as fases fora do modo normal.
+
+\begin{lstlisting}[caption={Algoritmo de detecção executado no estado E5, por fase e por quadro.}, label={lst:detector}]
+#define N_CONF          2            /* confirmacao: E7 -> E8 */
+#define M_SAIDA         4            /* saida: E8 -> E6       */
+#define ALFA            (1.0f/64.0f) /* tau ~ 0,27 s          */
+#define T_MAX_EVENTO_MS 2000
+
+typedef enum { MODO_NORMAL, MODO_TRANSITORIO, MODO_EVENTO } modo_t;
+
+typedef struct {
+    modo_t  modo;
+    float   iref;          /* referencia lenta     */
+    int     cont;          /* quadros consecutivos */
+    int64_t t_inicio_ms;   /* tsDeteccao           */
+    volatile bool reconhecido; /* 100/10 recebido  */
+} fase_t;
+
+static void volta_ao_normal(fase_t *f, float irms)
+{
+    f->iref = irms;        /* adota o novo patamar */
+    f->modo = MODO_NORMAL;
+    f->cont = 0;
+    f->reconhecido = false;
+}
+
+modo_t avalia_evento(fase_t *f, float irms, float limiar, int64_t agora_ms)
+{
+    float delta = fabsf(irms - f->iref);
+
+    if (f->modo != MODO_NORMAL &&
+        (f->reconhecido || agora_ms - f->t_inicio_ms > T_MAX_EVENTO_MS)) {
+        volta_ao_normal(f, irms);
+        return f->modo;
+    }
+
+    switch (f->modo) {
+    case MODO_NORMAL:
+        if (delta > limiar) {
+            f->modo = MODO_TRANSITORIO;
+            f->cont = 0;
+            f->t_inicio_ms = agora_ms;
+        } else {
+            f->iref += ALFA * (irms - f->iref);
+        }
+        break;
+
+    case MODO_TRANSITORIO:
+        if (delta > limiar) {
+            if (++f->cont >= N_CONF) {
+                f->modo = MODO_EVENTO;
+                f->cont = 0;
+            }
+        } else if (delta < 0.9f * limiar) {
+            f->modo = MODO_NORMAL; /* transitorio passageiro */
+            f->cont = 0;
+        }
+        break;
+
+    case MODO_EVENTO:
+        f->cont = (delta < 0.9f * limiar) ? f->cont + 1 : 0;
+        if (f->cont >= M_SAIDA) {
+            volta_ao_normal(f, irms);
+        }
+        break;
+    }
+    return f->modo;
+}
+\end{lstlisting}
+
+\subsection{Cadência de 1 ms}
+
+O quadro do DMA chega a cada 4,17~ms, mas o \texttt{99/2} deve sair a cada 1~ms. Por
+isso, o envio em modo evento usa um temporizador próprio (\texttt{esp\_timer} periódico
+de 1~ms ou uma tarefa com \texttt{vTaskDelayUntil}) que reenvia o último RMS calculado.
+Na segunda opção, o \textit{tick} do FreeRTOS precisa ser configurado em 1.000~Hz, pois
+o padrão do ESP-IDF é de 100~Hz, ou seja, \textit{ticks} de 10~ms.
+
+\subsection{Orçamento Temporal}
+
+O pior caso estimado entre o degrau no sinal e o primeiro \texttt{99/2} na rede é de
+cerca de 11~ms para degraus de pelo menos $4L$ e de 15,5~ms no limite de detecção
+($D = 2L$), dentro dos 17~ms do contrato (Tabela~\ref{tab:orcamento}). Os valores são
+estimativas a confirmar no teste T2.
+
+\begin{table}[H]
+\centering
+\caption{Decomposição do orçamento de detecção e envio.}
+\label{tab:orcamento}
+\small
+\begin{tabularx}{\textwidth}{|Y|P{2.2cm}|P{5.0cm}|}
+\hline
+\rowcolor{lightgray}\textbf{Etapa} & \textbf{Pior caso} & \textbf{Observação} \\ \hline
+Acúmulo do degrau na janela de 80 pontos até $\Delta I > L$ & 8,3 a 12,5~ms & 2 quadros para $D \geq 4L$; 3 quadros para $D = 2L$ (degrau no fim de um quadro) \\ \hline
+Processamento (decimação, RMS, Goertzel, E5) & $<$ 1~ms & Medido com \texttt{esp\_timer\_get\_time} \\ \hline
+Montagem do JSON e envio pelo SPI & $<$ 2~ms & Depende da ocupação do barramento (Seção~\ref{sec:spi}) \\ \hline
+\textbf{Total estimado} & \textbf{11 a 15,5~ms} & Folga de 6~ms ($D \geq 4L$) a 1,5~ms ($D = 2L$) \\ \hline
+\end{tabularx}
+\end{table}
+
+No caminho crítico fim a fim de 42~ms, a MU usa 17~ms, o Módulo 2 usa 8~ms (função 50) e
+o acionamento do relé no Módulo 6 usa 10~ms, restando 7~ms para as duas passagens pela rede.
+
+% ===============================================================
+\section{Modelagem de Software e Contrato de Pacotes v1.1}
+% ===============================================================
+
+\subsection{Tarefas Concorrentes por Núcleo}
+
+A aquisição fica isolada no Core 1, e nada que dependa da rede pode bloqueá-la. A
+comunicação entre os núcleos usa filas do FreeRTOS e um \textit{snapshot} de parâmetros
+trocado de forma atômica, conforme a Figura~\ref{fig:nucleos}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small]
+  \tikzset{tb/.style={blk, text width=3.85cm, minimum height=1.5cm, fill=white},
+           tbd/.style={tb, draw=destaque, very thick, fill=destaque!8}}
+  \node[tb]  (dma) at (0,0)     {\textbf{Callback do DMA}\\ \scriptsize a cada 4,17~ms\\ \scriptsize notifica a tarefa DSP};
+  \node[tbd] (dsp) at (5.0,0)   {\textbf{Tarefa DSP + FSM}\\ \scriptsize decima, RMS, Goertzel\\ \scriptsize estados E4 a E9};
+  \node[tb]  (mon) at (10.0,0)  {\textbf{Montagem de pacotes}\\ \scriptsize \texttt{99/1} no prazo do modo\\ \scriptsize \texttt{99/2} por \texttt{esp\_timer} (1~ms)};
+  \node[tb]  (srv) at (0,-3.8)  {\textbf{Servidor 5100}\\ \scriptsize valida \texttt{100/10} e \texttt{100/11}\\ \scriptsize responde \texttt{100/12}};
+  \node[tb]  (env) at (5.0,-3.8){\textbf{Envio não bloqueante}\\ \scriptsize fila limitada por conexão\\ \scriptsize \textit{heartbeat}, reconexão};
+  \node[tb]  (lw)  at (10.0,-3.8){\textbf{lwIP + W5500}\\ \scriptsize pilha TCP/IP do ESP-IDF\\ \scriptsize SPI de 20 a 40~MHz};
+  \begin{scope}[on background layer]
+    \draw[black!50, fill=faixa, rounded corners=4pt] (-2.25,-1.05) rectangle (12.25,1.5);
+    \draw[black!50, fill=faixa, rounded corners=4pt] (-2.25,-6.05) rectangle (12.25,-2.65);
+  \end{scope}
+  \node[font=\scriptsize\bfseries, anchor=north west] at (-2.1,1.45) {Core 1 $\cdot$ tempo real (prioridade alta, Task Watchdog)};
+  \node[font=\scriptsize\bfseries, anchor=south east] at (12.1,-6.0) {Core 0 $\cdot$ rede (lwIP, W5500, Task Watchdog)};
+  \draw[seta] (dma) -- (dsp);
+  \draw[seta] (dsp) -- (mon);
+  \draw[seta] (mon.south) |- (5.6,-2.1) node[rot, below, pos=0.75]{pacotes prontos} -- (5.6,0 |- env.north);
+  \draw[seta] (srv.north) |- (4.4,-1.5) node[rot, above, pos=0.75]{comandos e parâmetros} -- (4.4,0 |- dsp.south);
+  \draw[seta] (env) -- (lw);
+  \draw[seta] (lw.south) |- (0,-5.15) node[rot, above, pos=0.75]{\texttt{100/10} e \texttt{100/11} recebidos} -- (srv.south);
+\end{tikzpicture}
+\caption{Distribuição das tarefas FreeRTOS entre os dois núcleos do ESP32.}
+\label{fig:nucleos}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Tarefas do firmware e seus gatilhos.}
+\label{tab:tarefas}
+\small
+\begin{tabularx}{\textwidth}{|P{3.2cm}|c|P{3.2cm}|Y|}
+\hline
+\rowcolor{lightgray}\textbf{Tarefa} & \textbf{Núcleo} & \textbf{Gatilho} & \textbf{Observação} \\ \hline
+Callback do DMA & 1 & Quadro completo (4,17~ms) & Executa em contexto de ISR: apenas notifica a tarefa DSP. \\ \hline
+DSP + FSM & 1 & Notificação do DMA & Maior prioridade da aplicação; registrada no \textit{Task Watchdog}. \\ \hline
+Montagem de pacotes & 1 & Prazo do modo ou \texttt{esp\_timer} de 1~ms & Serializa o JSON em \textit{buffer} pré-alocado, sem alocação dinâmica. \\ \hline
+Envio não bloqueante & 0 & Fila de pacotes & \textit{Socket} não bloqueante por conexão; fila cheia descarta o \texttt{99/1} mais antigo, nunca um \texttt{99/2}. \\ \hline
+Servidor 5100 & 0 & Dados recebidos & \textit{Parser} de linha NDJSON; valida \texttt{tipo}, \texttt{idMU} e faixa do valor. \\ \hline
+lwIP e \textit{driver} W5500 & 0 & Interrupção do W5500 & Afinidade definida no \texttt{menuconfig} (tarefa \texttt{tcpip} e tarefa do \texttt{esp\_eth} no Core 0). \\ \hline
+\end{tabularx}
+\end{table}
+
+\subsection{Especificação do Módulo 1 no Contrato v1.1}
+
+O transporte é TCP com um JSON por linha (NDJSON), conexão persistente e
+\texttt{TCP\_NODELAY}. Quem recebe é servidor na sua porta; quem envia conecta. Três
+segundos sem pacotes significam emissor perdido.
+
+\subsubsection{Cabeçalho Comum Obrigatório e Heartbeat (\texttt{1/1})}
+
+Todo pacote emitido ou recebido pelo Módulo 1 inicia com os campos da Tabela~\ref{tab:cabecalho}.
+
+\begin{table}[H]
+\centering
+\caption{Cabeçalho comum obrigatório e pacote de \textit{heartbeat} (\texttt{1/1}).}
+\label{tab:cabecalho}
+\small
+\begin{tabularx}{\textwidth}{|P{2.6cm}|P{1.6cm}|Y|}
+\hline
+\rowcolor{lightgray}\textbf{Campo} & \textbf{Tipo} & \textbf{Significado} \\ \hline
+\texttt{tipo} & string & \texttt{"1/1"}, \texttt{"99/1"}, \texttt{"99/2"}, \texttt{"100/10"}, \texttt{"100/11"} ou \texttt{"100/12"}. \\ \hline
+\texttt{versao} & int & Versão do contrato, fixa em 1 na série v1.x. \\ \hline
+\texttt{modulo} & string & \texttt{"1"} para a MU. \\ \hline
+\texttt{idOrigem} & int & Igual ao \texttt{idMU}. \\ \hline
+\texttt{seq} & long & Contador crescente por emissor, para detecção de perdas. \\ \hline
+\texttt{ts} & long & Instante de geração do pacote em ms \textit{epoch} UTC. \\ \hline
+\texttt{intervaloMs} & int & Somente no \texttt{1/1}: período nominal (1000). \\ \hline
+\end{tabularx}
+\end{table}
+
+\subsubsection{Pacotes Enviados pela MU: Medidas Periódicas (\texttt{99/1}) e de Evento (\texttt{99/2})}
+
+Os pacotes de medição são enviados para as portas 5200 (Módulo 2), 5300 (Módulo 3) e
+5400 (Módulo 4), com os campos da Tabela~\ref{tab:medidas}. Os campos de tensão
+\texttt{va}, \texttt{vb} e \texttt{vc}, opcionais no contrato, não são enviados.
+
+\begin{table}[H]
+\centering
+\caption{Campos dos pacotes de medição \texttt{99/1} e \texttt{99/2}.}
+\label{tab:medidas}
+\small
+\begin{tabularx}{\textwidth}{|P{3.4cm}|P{1.4cm}|P{1.8cm}|Y|}
+\hline
+\rowcolor{lightgray}\textbf{Campo} & \textbf{Tipo} & \textbf{Presença} & \textbf{Observação} \\ \hline
+\texttt{idMU} & int & Ambos & Igual a \texttt{idOrigem}; a MU $n$ mede ALIM-0$n$. \\ \hline
+\texttt{idAtivo} & string & Ambos & Alimentador monitorado (ex.: \texttt{"ALIM-03"}). \\ \hline
+\texttt{modo} & string & Ambos & \texttt{"NORMAL"} no \texttt{99/1} ou \texttt{"EVENTO"} no \texttt{99/2}. \\ \hline
+\texttt{janelaMs} & int & Ambos & 17 (janela de 80 pontos a 4.800~Hz, arredondada). \\ \hline
+\texttt{nPontos} & int & Ambos & 80. \\ \hline
+\texttt{ia}, \texttt{ib}, \texttt{ic} & float & Ambos & Corrente RMS por fase, em A. \\ \hline
+\texttt{freq} & float & Opcional & Frequência da rede, em Hz. \\ \hline
+\texttt{harmA}, \texttt{harmB}, \texttt{harmC} & float[] & Opcional & Amplitudes das harmônicas de 1\textsuperscript{a} a 4\textsuperscript{a} ordem, em A. \\ \hline
+\texttt{fasesDiscrepantes} & string[] & Só \texttt{99/2} & Fases com variação abrupta (ex.: \texttt{["A"]}). \\ \hline
+\texttt{tsDeteccao} & long & Só \texttt{99/2} & Instante da detecção, em ms \textit{epoch} UTC. \\ \hline
+\end{tabularx}
+\end{table}
+
+\subsubsection{Pacotes Recebidos na Porta 5100 e Resposta de Parametrização (\texttt{100/10}, \texttt{100/11} e \texttt{100/12})}
+
+A Tabela~\ref{tab:controle} especifica os pacotes de controle e de configuração remota.
+Um \texttt{100/11} só é aplicado entre quadros: o servidor 5100 valida o valor, publica
+um novo \textit{snapshot} de parâmetros e a tarefa DSP passa a usá-lo no quadro seguinte.
+
+\begin{table}[H]
+\centering
+\caption{Pacotes \texttt{100/10} (Módulo 2 $\rightarrow$ MU), \texttt{100/11} (Módulo 3 $\rightarrow$ MU) e \texttt{100/12} (MU $\rightarrow$ Módulo 3).}
+\label{tab:controle}
+\small
+\begin{tabularx}{\textwidth}{|P{2.0cm}|P{2.6cm}|P{1.3cm}|Y|}
+\hline
+\rowcolor{lightgray}\textbf{Pacote} & \textbf{Campo} & \textbf{Tipo} & \textbf{Significado e regras} \\ \hline
+\texttt{100/10} & \texttt{idMU} & int & MU destinatária do controle. \\ \cline{2-4}
+(do Módulo 2) & \texttt{comando} & int & 0: evento reconhecido, voltar ao modo normal; 1: aumentar a taxa de envio; 2: reduzir a taxa de envio. \\ \cline{2-4}
+ & \texttt{parametro1} & int & Parâmetro auxiliar para ajuste de taxa (opcional). \\ \cline{2-4}
+ & \texttt{idEvento} & string & Evento reconhecido pelo Módulo 2 (opcional). \\ \hline
+\texttt{100/11} & \texttt{idRequisicao} & int & Repetido na resposta \texttt{100/12}. \\ \cline{2-4}
+(do Módulo 3) & \texttt{idMU} & int & MU destinatária da configuração. \\ \cline{2-4}
+ & \texttt{parametro} & string & \texttt{intervaloEnvioMs}, \texttt{habilitado}, \texttt{canalA.ganho}, \texttt{canalA.offset} (idem B e C) ou \texttt{limiarDeltaI}. \\ \cline{2-4}
+ & \texttt{valor} & float & Novo valor; para \texttt{habilitado}, 1 ou 0. \\ \hline
+\texttt{100/12} & \texttt{idRequisicao} & int & Mesmo identificador do \texttt{100/11}. \\ \cline{2-4}
+(para a porta & \texttt{idMU} & int & MU que processou a parametrização. \\ \cline{2-4}
+5300) & \texttt{aceito} & bool & \texttt{true} se validado e aplicado. \\ \cline{2-4}
+ & \texttt{motivo} & string & Razão da recusa (opcional). \\ \hline
+\end{tabularx}
+\end{table}
+
+O Código~\ref{lst:ndjson} mostra exemplos de pacotes gerados e processados pela MU.
+
+\begin{lstlisting}[language={}, caption={Exemplos de pacotes NDJSON do Módulo 1 (Contrato v1.1).}, label={lst:ndjson}]
+// 1. Pacote 99/1 (medida periodica normal, harmonicas 1 a 4 opcionais):
+{"tipo":"99/1","versao":1,"modulo":"1","idOrigem":3,"seq":4529,"ts":1792790360300,"idMU":3,"idAtivo":"ALIM-03","modo":"NORMAL","janelaMs":17,"nPontos":80,"ia":12.4,"ib":12.3,"ic":12.5,"freq":60.0,"harmA":[12.4,0.1,0.4,0.2]}
+
+// 2. Pacote 99/2 (evento: enviado em <= 17 ms e repetido a cada 1 ms):
+{"tipo":"99/2","versao":1,"modulo":"1","idOrigem":3,"seq":4530,"ts":1792790360322,"idMU":3,"idAtivo":"ALIM-03","modo":"EVENTO","janelaMs":17,"nPontos":80,"ia":48.2,"ib":12.3,"ic":12.5,"fasesDiscrepantes":["A"],"tsDeteccao":1792790360314}
+
+// 3. Pacote 100/11 (recebido na porta 5100):
+{"tipo":"100/11","versao":1,"modulo":"3","idOrigem":1,"seq":12,"ts":1792790361000,"idRequisicao":5,"idMU":3,"parametro":"canalA.ganho","valor":1.02}
+
+// 4. Pacote 100/12 (resposta para a porta 5300 do Modulo 3):
+{"tipo":"100/12","versao":1,"modulo":"1","idOrigem":3,"seq":4531,"ts":1792790361005,"idRequisicao":5,"idMU":3,"aceito":true}
+\end{lstlisting}
+
+No exemplo do \texttt{99/2}, a corrente da fase A foi mantida abaixo do fundo de escala
+de 62~A, coerente com o hardware descrito na Seção~3.
+
+\subsection{Transporte e Risco do Barramento SPI}
+\label{sec:spi}
+
+No modo evento, a MU envia 3.000 pacotes por segundo (1~ms $\times$ 3 conexões), e todos
+passam pelo SPI do W5500. Com quadros Ethernet de cerca de 400 bytes, a ocupação
+estimada do barramento apenas para transmitir é dada na Tabela~\ref{tab:spi}.
+
+\begin{table}[H]
+\centering
+\caption{Estimativa de ocupação do barramento SPI no modo evento.}
+\label{tab:spi}
+\small
+\begin{tabularx}{0.8\textwidth}{|Y|Y|Y|}
+\hline
+\rowcolor{lightgray}\textbf{Clock do SPI} & \textbf{Tempo por quadro} & \textbf{Ocupação a 3.000 quadros/s} \\ \hline
+20~MHz & $\approx$ 160~$\mu$s & $\approx$ 48\% \\ \hline
+40~MHz & $\approx$ 80~$\mu$s & $\approx$ 24\% \\ \hline
+\end{tabularx}
+\end{table}
+
+A esses valores somam-se os ACKs do TCP, os pacotes recebidos e os comandos de
+controle do próprio W5500; por isso o requisito 3.4 mede a ocupação real. As
+mitigações, em ordem de aplicação, são:
+
+\begin{enumerate}
+  \item SPI a 30--40~MHz, com fiação curta.
+  \item Pilha de rede inteiramente no Core 0, sem disputar CPU com a aquisição.
+  \item Se a ocupação medida comprometer o orçamento, reduzir o tamanho do \texttt{99/2}
+  omitindo os campos opcionais (\texttt{freq} e \texttt{harmA}, \texttt{harmB},
+  \texttt{harmC}) durante o evento.
+\end{enumerate}
+
+Há ainda um risco próprio do TCP em tempo real: a perda de um segmento atrasa os
+seguintes até a retransmissão, cujo tempo mínimo costuma ser muito maior que o orçamento
+de 17~ms. Em rede local sem congestionamento isso deve ser raro, mas deve ser observado
+na captura de tráfego.
+
+% ===============================================================
+\section{Plano de Testes e Validação em Tempo Real}
+\label{sec:testes}
+% ===============================================================
+
+Os testes usam um gerador de funções de dois canais e um osciloscópio de dois canais,
+sem depender da maleta de relé. O sinal de teste substitui o TC: o gerador é ligado ao
+jack do canal através de um resistor $R_{INJ}$ de 47~$\Omega$, e a corrente injetada
+circula pelo \textit{burden} exatamente como a do secundário. A relação do próprio TC é
+verificada à parte, com uma carga resistiva conhecida e um alicate amperímetro. A
+Figura~\ref{fig:bancada} mostra a montagem.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small]
+  \tikzset{bb/.style={blk, text width=3.7cm, minimum height=1.5cm}}
+  \node[bb] (g1) at (0,0)      {\textbf{Gerador $\cdot$ CH1}\\ \scriptsize senoide de 60~Hz\\ \scriptsize AM quadrada de 0,5~Hz};
+  \node[bb] (ri) at (5.0,0)    {\textbf{$R_{INJ}$ = 47~$\Omega$}\\ \scriptsize ponta $\rightarrow$ ponta do jack\\ \scriptsize terra $\rightarrow$ corpo (VREF)};
+  \node[bb, draw=destaque, very thick, fill=destaque!8] (mu) at (10.0,0) {\textbf{MU (placa flutuante)}\\ \scriptsize jack $J_2$, TC removido\\ \scriptsize bateria ou fonte isolada};
+  \node[bb] (pc) at (10.0,-2.8){\textbf{PC de teste}\\ \scriptsize servidores 5200 a 5400\\ \scriptsize Wireshark e cliente 5100};
+  \node[bb] (os) at (5.0,-2.8) {\textbf{Osciloscópio}\\ \scriptsize CH1: TP4 (\texttt{IA\_ADC})\\ \scriptsize CH2: TP7 (\texttt{DBG\_MEAS})\\ \scriptsize terra: TP3 (\texttt{VREF})};
+  \draw[seta] (g1) -- (ri);
+  \draw[seta] (ri) -- (mu);
+  \draw[seta] (mu) -- node[rot, right, align=left]{Ethernet\\ (cabo UTP)} (pc);
+  \draw[seta] ([xshift=-12mm]mu.south) |- node[rot, above, pos=0.7]{TP3, TP4, TP7} (5.6,-1.4) -- (5.6,0 |- os.north);
+\end{tikzpicture}
+\caption{Montagem de bancada para os testes T1 e T2. O gatilho do osciloscópio é a borda de subida do CH2, com pré-disparo para registrar o degrau.}
+\label{fig:bancada}
+\end{figure}
+
+O terra do gerador e o do osciloscópio são ligados à referência (\texttt{VREF\_1V65}), e
+não ao GND, para que a corrente injetada retorne apenas pelo \textit{burden}. Isso só é
+possível com a placa \textbf{flutuante}: alimentada pela bateria ou por fonte isolada, sem
+cabo USB ligado ao computador e com cabo de rede sem blindagem (UTP). Caso contrário, o
+GND da placa seria aterrado e a referência entraria em curto com ele através dos terras
+dos instrumentos.
+
+Com $R_{INJ}$ = 47~$\Omega$ e um gerador de 10~V de pico a pico com saída de 50~$\Omega$,
+a corrente injetada chega a cerca de $5 / (50 + 47 + 33) \approx 38$~mA de pico, o que
+equivale a um primário de $38~\text{mA} \cdot 2000 / \sqrt{2} \approx 54$~A RMS. O
+degrau é gerado pela modulação AM com moduladora quadrada (ou por uma forma de onda
+arbitrária), e a profundidade de modulação define a amplitude $D$ do degrau.
+
+Para medir detecção e envio com um único canal, o GPIO 26 sobe quando E7 registra
+\texttt{tsDeteccao} e desce imediatamente antes do primeiro \texttt{send()} do
+\texttt{99/2}. A partir do degrau no CH1, a borda de subida fornece o tempo de detecção
+e a largura do pulso fornece o tempo de montagem e envio.
+
+\small
+\begin{longtable}{|P{2.6cm}|P{3.0cm}|P{4.6cm}|P{3.6cm}|}
+\caption{Plano de testes do Módulo 1a.}\label{tab:testes}\\
+\hline
+\rowcolor{lightgray}\textbf{Teste} & \textbf{Objetivo} & \textbf{Procedimento} & \textbf{Critério} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{lightgray}\textbf{Teste} & \textbf{Objetivo} & \textbf{Procedimento} & \textbf{Critério} \\ \hline
+\endhead
+T0 -- Caracterização do ADC & Saber o que o hardware entrega & Antes de montar o condicionamento: tentar configurar 14.400~Hz e registrar o erro; registrar o tamanho dos quadros; aplicar 0~V, 1,65~V e 3,0~V por potenciômetro no GPIO; contar amostras por segundo; medir TP8 & Limite mínimo e formato do quadro confirmados; período de 4,17~ms; taxa efetiva e ruído $\sigma$ registrados \\ \hline
+T1 -- RMS e harmônicas & Exatidão do processamento & Montagem da Figura~\ref{fig:bancada}; CH1 com 60~Hz e CH2 com 240~Hz somados em $R_{INJ}$ & Erro do RMS $<$ 2\% frente ao osciloscópio em TP4; \texttt{harmA} coerente com as amplitudes injetadas \\ \hline
+T2 -- Orçamento de 17~ms e limiar & Latência e valor de \texttt{limiarDeltaI} & Montagem da Figura~\ref{fig:bancada}; 50 degraus de cada amplitude ($2L$, $4L$, 50\% e 100\% do fundo de escala); depois, 10~min sem degrau & Pior caso $\leq$ 17~ms para $D \geq 2L$; zero falso alarme em 10~min; cadência de 1~ms na captura \\ \hline
+T3 -- Parada por \texttt{100/10} & Fim do modo evento & Cliente de teste envia \texttt{100/10} com \texttt{comando = 0} durante o evento & Último \texttt{99/2} em $\leq$ 2~ms (a confirmar) \\ \hline
+T4 -- Parametrização & \texttt{100/11} e \texttt{100/12} & Alterar \texttt{intervaloEnvioMs} para 50, \texttt{canalA.ganho} para 1,10 e \texttt{habilitado} para 0 & \texttt{100/12} com \texttt{aceito = true} em $<$ 100~ms; efeito visível no tráfego \\ \hline
+T5 -- Receptor lento & Isolamento entre conexões & Pausar o servidor da porta 5400 durante o modo evento & Cadência inalterada na 5200; nenhum quadro do DMA perdido \\ \hline
+T6 -- Rede e reconexão & Robustez & Reiniciar o servidor do Módulo 2; desconectar o cabo & Reconexão em $<$ 1~s; passagem por E2 e retorno a E1 visíveis no log \\ \hline
+T7 -- Falhas & \textit{Watchdog} e alimentação & Travar a tarefa DSP de propósito; desligar a fonte AC no modo evento; medir TP1 e o 3V3 da DevKit na bateria & Reinício com causa registrada; nenhum reinício na troca; 3V3 da DevKit $\geq$ 3,2~V \\ \hline
+T8 -- Fim a fim & Caminho crítico de 42~ms & \texttt{99/2} $\rightarrow$ Módulo 2 $\rightarrow$ \texttt{102/10} $\rightarrow$ Módulo 6, com os demais grupos & Latência total $<$ 42~ms \\ \hline
+\end{longtable}
+\normalsize
+
+\subsection{Roteiro de Implementação}
+
+A Tabela~\ref{tab:roteiro} ordena o desenvolvimento em fases, cada uma encerrada por um teste.
+
+\begin{table}[H]
+\centering
+\caption{Fases de implementação e testes associados.}
+\label{tab:roteiro}
+\small
+\begin{tabularx}{\textwidth}{|c|Y|P{2.6cm}|}
+\hline
+\rowcolor{lightgray}\textbf{Fase} & \textbf{Entregável} & \textbf{Teste} \\ \hline
+H0 & Aquisição contínua dos 3 canais e caracterização do ADC & T0 \\ \hline
+H1 & Simulações S1 a S6 e montagem da alimentação e de um canal na placa perfurada & T1 (um canal) \\ \hline
+H2 & DMA dos 3 canais no Core 1, \textit{buffer} circular e decimação & T0 \\ \hline
+H3 & Biblioteca de processamento portátil, testada primeiro no PC e depois no ESP32 & T1 \\ \hline
+H4 & Máquina de estados e detecção de degrau & T2 (sem rede) \\ \hline
+H5 & W5500, clientes TCP, servidor 5100, \textit{heartbeat} e parametrização & T3, T4, T6 \\ \hline
+H6 & Medição do orçamento completo e da ocupação do SPI & T2, T5 \\ \hline
+H7 & \textit{Watchdog}, troca de fonte e integração com os demais módulos & T7, T8 \\ \hline
+\end{tabularx}
+\end{table}
+
+% ===============================================================
+\section{Segurança}
+% ===============================================================
+
+\begin{itemize}
+  \item O SCT-013-000 é um TC de saída em corrente: o secundário nunca deve ficar aberto
+  com o primário energizado. O \textit{burden} deve estar soldado antes de passar qualquer
+  condutor energizado pelo núcleo.
+  \item Na bancada, todos os testes do condicionamento usam o gerador de funções.
+  Condutores da rede elétrica entram apenas no teste da relação do TC, que é não invasivo.
+  \item O terra do osciloscópio e o do gerador são ligados ao terra de proteção. Nos testes
+  T1 e T2, as garras vão ao TP3 (\texttt{VREF}) com a placa flutuante; nos demais, ao GND
+  (TP9 ou TP10). Nunca ligue garras de terra a dois nós diferentes ao mesmo tempo.
+  \item Ajuste a saída do MT3608 ($U_2$) para 4,9~V com o multímetro \textbf{antes} de
+  ligá-lo ao barramento.
+  \item Remova o \textit{jumper} $JP_1$ antes de conectar a USB para gravar o firmware.
+  \item Use somente célula 18650 com o módulo TP4056 protegido; não curto-circuite os
+  terminais da bateria nem a deixe carregando sem supervisão.
+  \item A medição de tensão, quando for incorporada, exige isolação galvânica
+  (transformador de tensão ou módulo do tipo ZMPT101B). Divisor resistivo ligado
+  diretamente à rede está vetado.
+\end{itemize}
+
+% ===============================================================
+\section{Pendências de Projeto}
+% ===============================================================
+
+Os itens abaixo dependem de medição em bancada e são fechados pelos testes indicados.
+
+\begin{itemize}
+  \item Frequência mínima do \textit{driver} \texttt{adc\_continuous} e formato do quadro
+  na versão do ESP-IDF em uso. No arquivo
+  \texttt{components/soc/esp32/include/soc/soc\_caps.h}, consultar as constantes:
+  \begin{itemize}
+    \item \texttt{SOC\_ADC\_SAMPLE\_FREQ\_THRES\_LOW} (frequência mínima);
+    \item \texttt{SOC\_ADC\_DIGI\_RESULT\_BYTES} (bytes por conversão).
+  \end{itemize}
+  Em seguida, confirmar os dois valores no hardware durante o teste T0.
+  \item Valor final de \texttt{limiarDeltaI}: partir de $\max(6\sigma, 10\%$ do fundo de
+  escala$)$, com $\sigma$ medido no T0, e adotar o menor valor sem falso alarme no T2.
+  \item Pinagem do plugue P2 do SCT-013-000: confirmar com o multímetro quais contatos
+  (ponta, anel ou corpo) levam o secundário antes de soldar os jacks.
+  \item Consumo real da placa (Tabela~\ref{tab:potencia}), medido com o multímetro em
+  série com $J_1$.
+\end{itemize}
+
+% ===============================================================
+\appendix
+\section{Esquemático Completo (KiCad)}
+\label{ap:kicad}
+% ===============================================================
+
+O esquemático completo é a referência de montagem do Módulo 1a. Ele é desenhado no KiCad
+em cinco folhas hierárquicas, com os mesmos designadores da Tabela~\ref{tab:bom} e os
+mesmos nomes de sinais da Tabela~\ref{tab:ligacoes}:
+
+\begin{enumerate}
+  \item \textbf{Alimentação:} $J_1$, $U_1$, $BT_1$, $U_2$, $D_1$, $D_2$, $C_1$ a $C_4$,
+  $U_3$ e $JP_1$ (Figura~\ref{fig:alimentacao}).
+  \item \textbf{Referência:} $R_1$ a $R_3$ e $C_5$ a $C_7$ (Figura~\ref{fig:referencia}).
+  \item \textbf{Canal de corrente:} desenhado uma vez e instanciado três vezes, para as
+  fases A, B e C (Figura~\ref{fig:canal}).
+  \item \textbf{Processamento:} $U_4$, $R_{10}$, $R_{12}$, $R_{13}$ e os pontos de teste.
+  \item \textbf{Ethernet:} $U_5$, $R_{11}$, $C_{11}$ e $C_{12}$.
+\end{enumerate}
+
+
+\end{document}

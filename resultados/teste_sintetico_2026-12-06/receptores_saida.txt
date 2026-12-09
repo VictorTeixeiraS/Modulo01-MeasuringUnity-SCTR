@@ -1,0 +1,47 @@
+19:23:33.621 escutando em 0.0.0.0:5200 (M2-Protecao)
+19:23:33.624 escutando em 0.0.0.0:5300 (M3-Supervisorio)
+19:23:33.625 escutando em 0.0.0.0:5400 (M4-Filtros)
+19:23:39.063 [5200 M2-Protecao] conexao de 192.168.0.91:54857 (leitura bloco)
+19:23:39.078 [5300 M3-Supervisorio] conexao de 192.168.0.91:54858 (leitura bloco)
+19:23:39.078 [5400 M4-Filtros] conexao de 192.168.0.91:54859 (leitura bloco)
+19:23:43.623 [5200 M2-Protecao]     4.2 pacotes/s, 0 perdidos | dt min=0.0 mediana=94.7 p99=133.0 max=133.0 desvio=29.5 ms
+19:23:43.624 [5300 M3-Supervisorio]     4.2 pacotes/s, 0 perdidos | dt min=0.0 mediana=96.6 p99=143.9 max=143.9 desvio=32.0 ms
+19:23:43.624 [5400 M4-Filtros]     4.2 pacotes/s, 0 perdidos | dt min=0.0 mediana=91.9 p99=172.1 max=172.1 desvio=37.9 ms
+19:23:53.635 [5200 M2-Protecao]    17.7 pacotes/s, 428 perdidos | dt min=0.0 mediana=53.2 p99=214.9 max=293.7 desvio=52.7 ms
+19:23:53.636 [5300 M3-Supervisorio]    13.3 pacotes/s, 4 perdidos | dt min=0.0 mediana=85.7 p99=232.5 max=326.9 desvio=52.1 ms
+19:23:53.637 [5400 M4-Filtros]    13.3 pacotes/s, 4 perdidos | dt min=0.0 mediana=81.7 p99=241.6 max=333.5 desvio=55.4 ms
+19:24:03.648 [5200 M2-Protecao]    17.7 pacotes/s, 427 perdidos | dt min=0.0 mediana=70.6 p99=148.9 max=251.5 desvio=50.3 ms
+19:24:03.649 [5300 M3-Supervisorio]    13.5 pacotes/s, 2 perdidos | dt min=0.0 mediana=89.2 p99=221.0 max=257.1 desvio=47.3 ms
+19:24:03.649 [5400 M4-Filtros]    13.4 pacotes/s, 3 perdidos | dt min=0.0 mediana=89.9 p99=176.6 max=363.1 desvio=50.9 ms
+19:24:13.675 [5200 M2-Protecao]    18.6 pacotes/s, 420 perdidos | dt min=0.0 mediana=60.8 p99=144.6 max=210.2 desvio=49.2 ms
+19:24:13.676 [5300 M3-Supervisorio]    14.9 pacotes/s, 2 perdidos | dt min=0.0 mediana=91.3 p99=161.3 max=224.6 desvio=47.7 ms
+19:24:13.676 [5400 M4-Filtros]    13.2 pacotes/s, 2 perdidos | dt min=0.0 mediana=93.9 p99=190.8 max=264.0 desvio=45.5 ms
+19:24:23.673 [5200 M2-Protecao]    17.4 pacotes/s, 425 perdidos | dt min=0.0 mediana=69.0 p99=172.6 max=345.4 desvio=52.0 ms
+19:24:23.675 [5300 M3-Supervisorio]    13.4 pacotes/s, 3 perdidos | dt min=0.0 mediana=94.0 p99=200.1 max=392.2 desvio=52.9 ms
+19:24:23.675 [5400 M4-Filtros]    13.2 pacotes/s, 4 perdidos | dt min=0.0 mediana=95.1 p99=207.0 max=411.3 desvio=54.4 ms
+19:24:33.688 [5200 M2-Protecao]    24.4 pacotes/s, 431 perdidos | dt min=0.0 mediana=43.9 p99=122.1 max=397.2 desvio=39.1 ms
+19:24:33.689 [5300 M3-Supervisorio]    21.0 pacotes/s, 3 perdidos | dt min=0.0 mediana=47.0 p99=139.4 max=415.1 desvio=41.2 ms
+19:24:33.690 [5400 M4-Filtros]    20.5 pacotes/s, 3 perdidos | dt min=0.0 mediana=46.5 p99=214.6 max=329.9 desvio=40.1 ms
+19:24:43.683 [5200 M2-Protecao]    28.0 pacotes/s, 413 perdidos | dt min=0.0 mediana=42.1 p99=159.7 max=177.6 desvio=29.2 ms
+19:24:43.684 [5300 M3-Supervisorio]    22.9 pacotes/s, 1 perdidos | dt min=0.0 mediana=43.6 p99=166.9 max=184.6 desvio=29.7 ms
+19:24:43.685 [5400 M4-Filtros]    22.9 pacotes/s, 1 perdidos | dt min=0.0 mediana=43.4 p99=152.6 max=168.0 desvio=29.5 ms
+19:24:53.690 [5200 M2-Protecao]    26.3 pacotes/s, 435 perdidos | dt min=0.0 mediana=45.0 p99=95.0 max=336.4 desvio=31.2 ms
+19:24:53.691 [5300 M3-Supervisorio]    22.6 pacotes/s, 13 perdidos | dt min=0.0 mediana=46.9 p99=116.8 max=377.4 desvio=32.2 ms
+19:24:53.692 [5400 M4-Filtros]    22.5 pacotes/s, 13 perdidos | dt min=0.0 mediana=46.5 p99=171.0 max=277.1 desvio=29.9 ms
+19:25:03.690 [5200 M2-Protecao]    29.0 pacotes/s, 411 perdidos | dt min=0.0 mediana=39.9 p99=134.8 max=169.2 desvio=29.5 ms
+19:25:03.690 [5300 M3-Supervisorio]    22.9 pacotes/s, 10 perdidos | dt min=0.0 mediana=44.9 p99=158.9 max=268.2 desvio=32.0 ms
+19:25:03.691 [5400 M4-Filtros]    22.8 pacotes/s, 11 perdidos | dt min=0.0 mediana=42.8 p99=168.9 max=202.9 desvio=33.2 ms
+19:25:13.693 [5200 M2-Protecao]    26.0 pacotes/s, 441 perdidos | dt min=0.0 mediana=44.5 p99=104.7 max=452.0 desvio=34.8 ms
+19:25:13.694 [5300 M3-Supervisorio]    23.1 pacotes/s, 5 perdidos | dt min=0.0 mediana=46.0 p99=130.6 max=421.0 desvio=33.8 ms
+19:25:13.695 [5400 M4-Filtros]    23.0 pacotes/s, 6 perdidos | dt min=0.0 mediana=45.0 p99=138.1 max=492.8 desvio=38.8 ms
+19:25:23.689 [5200 M2-Protecao]    26.4 pacotes/s, 434 perdidos | dt min=0.0 mediana=43.5 p99=145.3 max=399.7 desvio=35.0 ms
+19:25:23.690 [5300 M3-Supervisorio]    22.8 pacotes/s, 5 perdidos | dt min=0.0 mediana=46.4 p99=152.6 max=425.3 desvio=36.1 ms
+19:25:23.691 [5400 M4-Filtros]    22.5 pacotes/s, 7 perdidos | dt min=0.0 mediana=44.8 p99=133.2 max=456.4 desvio=38.2 ms
+19:25:34.240 [5300 M3-Supervisorio] desconectado 192.168.0.91:54858 - 2162 pacotes em 115.2 s (19.0/s), 15 lacunas reais (59 seq perdidos), 5101 seq de outras conexoes, 0 invalidos | dt min=0.0 mediana=49.1 p99=182.2 max=1399.1 desvio=51.0 ms
+19:25:34.243 [5200 M2-Protecao] desconectado 192.168.0.91:54857 - 2593 pacotes em 115.2 s (22.8/s), 42 lacunas reais (4725 seq perdidos), 4 seq de outras conexoes, 0 invalidos | dt min=0.0 mediana=44.5 p99=145.3 max=1381.1 desvio=48.6 ms
+19:25:34.246 [5400 M4-Filtros] desconectado 192.168.0.91:54859 - 2122 pacotes em 115.2 s (18.7/s), 15 lacunas reais (74 seq perdidos), 5126 seq de outras conexoes, 0 invalidos | dt min=0.0 mediana=49.2 p99=180.8 max=1380.6 desvio=51.7 ms
+
+19:25:34.454 RESUMO (bloco, 120.0 s):
+  5200: 22.8 pacotes/s, 2593 pacotes, 4725 perdidos (65.54%), 1 conexoes | dt min=0.0 mediana=44.5 p99=145.3 max=1381.1 desvio=48.6 ms
+  5300: 19.0 pacotes/s, 2162 pacotes, 59 perdidos (2.80%), 1 conexoes | dt min=0.0 mediana=49.1 p99=182.2 max=1399.1 desvio=51.0 ms
+  5400: 18.7 pacotes/s, 2122 pacotes, 74 perdidos (3.54%), 1 conexoes | dt min=0.0 mediana=49.2 p99=180.8 max=1380.6 desvio=51.7 ms

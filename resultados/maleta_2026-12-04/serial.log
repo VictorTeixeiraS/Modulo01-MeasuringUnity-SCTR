@@ -1,0 +1,217 @@
+I (29279) console: > reinicia
+W (29280) console: reiniciando a pedido da serial
+I (29383) wifi:flush txq
+I (29383) wifi:stop sw txq
+I (29384) wifi:lmac stop hw txq
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:2
+load:0x3fff0040,len:6272
+load:0x40078000,len:15824
+load:0x40080400,len:3988
+entry 0x40080644
+I (27) boot: ESP-IDF v6.1 2nd stage bootloader
+I (27) boot: compile time Nov 30 2026 19:27:39
+I (27) boot: Multicore bootloader
+I (29) boot: chip revision: v3.1
+I (31) boot.esp32: SPI Speed      : 40MHz
+I (35) boot.esp32: SPI Mode       : DIO
+I (39) boot.esp32: SPI Flash Size : 4MB
+I (42) boot: Enabling RNG early entropy source...
+I (47) boot: Partition Table:
+I (49) boot: ## Label            Usage          Type ST Offset   Length
+I (56) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (62) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (69) boot:  2 factory          factory app      00 00 00010000 00177000
+I (75) boot: End of partition table
+I (78) esp_image: segment 0: paddr=00010020 vaddr=3f400020 size=20004h (131076) map
+I (133) esp_image: segment 1: paddr=0003002c vaddr=3ffb0000 size=0463ch ( 17980) load
+I (140) esp_image: segment 2: paddr=00034670 vaddr=40080000 size=0b9a8h ( 47528) load
+I (160) esp_image: segment 3: paddr=00040020 vaddr=400d0020 size=9b31ch (635676) map
+I (386) esp_image: segment 4: paddr=000db344 vaddr=4008b9a8 size=0a2bch ( 41660) load
+I (404) esp_image: segment 5: paddr=000e5608 vaddr=5000001c size=00028h (    40) load
+I (415) boot: Loaded app from partition at offset 0x10000
+I (415) boot: Disabling RNG early entropy source...
+I (426) cpu_start: Multicore app
+I (434) cpu_start: GPIO 3 and 1 are used as console UART I/O pins
+I (434) cpu_start: Pro cpu start user code
+I (434) cpu_start: cpu freq: 240000000 Hz
+I (436) app_init: Application information:
+I (440) app_init: Project name:     mu_firmware
+I (444) app_init: App version:      v0.9.2-maleta-dirty
+I (449) app_init: Compile time:     Dec  3 2026 16:18:04
+I (454) app_init: ELF file SHA256:  ce807421d...
+I (458) app_init: ESP-IDF:          v6.1
+I (462) efuse_init: Min chip rev:     v0.0
+I (466) efuse_init: Max chip rev:     v3.99 
+I (470) efuse_init: Chip rev:         v3.1
+I (474) heap_init: Initializing. RAM available for dynamic allocation:
+I (480) heap_init: At 3FFAE6E0 len 00001920 (6 KiB): DRAM
+I (485) heap_init: At 3FFC7608 len 000189F8 (98 KiB): DRAM
+I (490) heap_init: At 3FFE0440 len 00003AE0 (14 KiB): D/IRAM
+I (496) heap_init: At 3FFE4350 len 0001BCB0 (111 KiB): D/IRAM
+I (501) heap_init: At 40095C64 len 0000A39C (40 KiB): IRAM
+I (508) spi_flash: detected chip: boya
+I (510) spi_flash: flash io: dio
+I (515) main_task: Started on CPU0
+I (517) main_task: Calling app_main()
+W (539) config: rede da NVS (comandos 'rede' da serial): ssid senha ip5200 ip5300 ip5400
+I (540) config: idMU=3 idAtivo=ALIM-03 (parametros da NVS)
+I (542) config: intervaloEnvioMs=100 habilitado=1 ganho=1.000 offset=0.000 A limiarDeltaI=6.0 A
+I (551) config: modos de teste: fonte=adc | gerador: 10.0 A -> 34.0 A, inicio 15000 ms, duracao 500 ms, periodo 10000 ms, harmonicas 0/5/0 %, degrau no inicio do quadro
+I (565) diag: boot: causa do reset = SW (esp_restart) (3)
+I (571) acq: quadro: 10 pontos decimados, 40 amostras brutas por canal, 80 conversoes, 160 bytes, 2083 us
+I (579) acq: ESP-IDF instalado: SOC_ADC_SAMPLE_FREQ_THRES_LOW = 20000 Hz, SOC_ADC_SAMPLE_FREQ_THRES_HIGH = 2000000 Hz, SOC_ADC_DIGI_RESULT_BYTES = 2
+I (593) acq: adc_continuous aceitou 38400 Hz (19200 Hz por canal), quadro de 160 bytes
+I (600) acq: ADC: GPIO 36 = canal 0 (IA), GPIO 35 = canal 7 (VREF), 38400 Hz no total
+I (612) wifi:wifi driver task: 3ffd248c, prio:23, stack:6656, core=0
+I (624) wifi:wifi firmware version: e12a754
+I (624) wifi:wifi certification version: v7.0
+I (624) wifi:config NVS flash: enabled
+I (625) wifi:config nano formatting: disabled
+I (630) wifi:Init data frame dynamic rx buffer num: 32
+I (634) wifi:Init static rx mgmt buffer num: 5
+I (638) wifi:Init management short buffer num: 32
+I (643) wifi:Init dynamic tx buffer num: 32
+I (647) wifi:Init static rx buffer size: 1600
+I (651) wifi:Init static rx buffer num: 10
+I (655) wifi:Init dynamic rx buffer num: 32
+I (660) wifi_init: rx ba win: 6
+I (661) wifi_init: accept mbox: 6
+I (664) wifi_init: tcpip mbox: 32
+I (667) wifi_init: udp mbox: 6
+I (670) wifi_init: tcp mbox: 6
+I (673) wifi_init: tcp tx win: 11520
+I (676) wifi_init: tcp rx win: 5760
+I (679) wifi_init: tcp mss: 1440
+I (682) wifi_init: WiFi IRAM OP enabled
+I (686) wifi_init: WiFi RX IRAM OP enabled
+I (735) phy_init: phy_version 4863,a3a4459,Oct 28 2025,14:30:06
+I (812) wifi:mode : sta (00:70:07:7e:7f:ac)
+I (813) wifi:enable tsf
+I (819) wifi:Set ps type: 0, coexist: 0
+
+I (819) net: Wi-Fi iniciado, conectando a "Redmi Note 12 Pro"
+I (820) net: SNTP iniciado com servidor pool.ntp.org
+I (831) console: comandos dos modos de teste pela serial: digite 'ajuda' e Enter
+I (832) main: MU iniciada
+I (833) main_task: Returned from app_main()
+I (3408) wifi:state: init -> auth (0xb0)
+I (3434) wifi:state: auth -> assoc (0x0)
+I (3442) wifi:state: assoc -> run (0x10)
+I (3462) wifi:connected with Redmi Note 12 Pro, aid = 3, channel 1, BW20, bssid = da:4f:e1:81:2a:fb
+I (3463) wifi:security: WPA2-PSK, phy: bgn, rssi: -44, cipher(pairwise:0x3, group:0x3), pmf:0
+I (3476) wifi:pm start, type: 0
+
+I (3476) wifi:dp: 1, bi: 102400, li: 3, scale listen interval from 307200 us to 307200 us
+I (3492) wifi:dp: 2, bi: 102400, li: 4, scale listen interval from 307200 us to 409600 us
+I (3492) wifi:AP's beacon interval = 102400 us, DTIM period = 2
+I (3498) wifi:<ba-add>idx:0 (ifx:0, da:4f:e1:81:2a:fb), tid:0, ssn:0, winSize:64
+I (4513) esp_netif_handlers: sta ip: 10.200.246.32, mask: 255.255.255.0, gw: 10.200.246.216
+I (4514) net: Wi-Fi conectado: IP 10.200.246.32, RSSI -47 dBm, canal 1
+I (4517) net: SNTP reiniciado apos obter IP
+I (4613) cmd: servidor de comandos escutando na porta 5100
+I (4727) conn: M2 conectado a 10.200.246.188:5200
+I (4728) conn: M3 conectado a 10.200.246.107:5300
+I (4729) conn: M4 conectado a 10.200.246.107:5400
+W (4729) conn: aguardando SNTP para enviar pacotes (ts invalido)
+I (4827) diag: FSM t=3327 E1_INICIALIZACAO --REFERENCIA_OK--> E2_ERRO_REDE
+I (4827) diag: FSM t=4010 E2_ERRO_REDE --LINK_OK--> E1_INICIALIZACAO
+I (4829) diag: FSM t=4010 E1_INICIALIZACAO --LINK_OK--> E3_CONEXOES_TCP
+I (4835) diag: FSM t=4124 E3_CONEXOES_TCP --CONEXOES_ABERTAS--> E4_MEDIDAS
+I (4891) net: relogio sincronizado por SNTP: 1796325597315 ms (epoch UTC)
+I (6837) eco: sem eco.py em 172.20.10.4:5900 (tentando a cada 2 s)
+W (7828) conn: M2 desconectado (receptor perdido: 3 s sem pacotes): enviados=32 recebidos=0 descartes 99/1=0 1/1=0 99/2=0 100/12=0
+I (8527) conn: M2 conectado a 10.200.246.188:5200
+I (10834) diag: FSM ciclo (10 s): E4>E5:2974 E5>E6:2977 E6>E10:2977 E10>E4:2977
+W (10834) diag: pacotes descartados antes do SNTP: +2 em 10 s (2 no total)
+I (10837) diag: heap: livre=108196 minimo=94592 maior_bloco=106496 bytes
+I (10843) diag: tempo acq_task (quadro)    480.5 ciclos/s  media    159 us  max   2458 us  (max desde o boot 2458 us)
+I (10853) diag: tempo tx_scheduler        1002.7 ciclos/s  media      3 us  max   2791 us  (max desde o boot 2791 us)
+I (10864) diag: tempo net_tx_task           10.5 ciclos/s  media   4353 us  max  10221 us  (max desde o boot 10221 us)
+I (10874) diag: tempo conn_manager          10.0 ciclos/s  media    636 us  max   9436 us  (max desde o boot 9436 us)
+I (10884) diag: tempo cmd_server             6.1 ciclos/s  media     26 us  max     52 us  (max desde o boot 52 us)
+I (10895) diag: tempo supervisor             0.9 ciclos/s  media   1736 us  max  15088 us  (max desde o boot 15088 us)
+I (10908) diag: CPU nucleo 0: 12.7 % ocupado (janela de 10.1 s)
+I (10911) diag: CPU nucleo 1: 14.6 % ocupado (janela de 10.1 s)
+I (10916) diag: CPU por tarefa: acq_task=12.9% tx_scheduler=1.6% net_tx_task=1.3% cmd_server=0.7% conn_manager=0.5% wifi=6.1%
+I (10927) conn: M2: 2.6 pacotes/s enviados, 0 descartes no periodo (99/2: 0 no total)
+I (10935) conn: M3: 6.5 pacotes/s enviados, 0 descartes no periodo (99/2: 0 no total)
+I (10942) conn: M4: 6.5 pacotes/s enviados, 0 descartes no periodo (99/2: 0 no total)
+I (10959) diag: vTaskGetRunTimeStats (tarefa, tempo em us, % desde o boot):
+acq_task       	1308576		12%
+tx_scheduler   	159811		1%
+supervisor     	95818		<1%
+IDLE1          	8908542		85%
+IDLE0          	8803753		84%
+tcpip          	298324		2%
+cmd_server     	68093		<1%
+net_tx_task    	134576		1%
+console        	1680		<1%
+eco            	4941		<1%
+conn_manager   	78389		<1%
+sys_evt        	8451		<1%
+esp_timer      	13980		<1%
+ipc0           	7987		<1%
+wifi           	793765		7%
+Tmr Svc        	130		<1%
+ipc1           	73261		<1%
+
+W (11629) conn: M2 desconectado (receptor perdido: 3 s sem pacotes): enviados=34 recebidos=0 descartes 99/1=0 1/1=0 99/2=0 100/12=0
+I (12227) conn: M2 conectado a 10.200.246.188:5200
+W (15328) conn: M2 desconectado (receptor perdido: 3 s sem pacotes): enviados=34 recebidos=0 descartes 99/1=0 1/1=0 99/2=0 100/12=0
+I (15927) conn: M2 conectado a 10.200.246.188:5200
+W (19029) conn: M2 desconectado (receptor perdido: 3 s sem pacotes): enviados=34 recebidos=0 descartes 99/1=0 1/1=0 99/2=0 100/12=0
+I (19626) conn: M2 conectado a 10.200.246.188:5200
+I (20827) diag: FSM ciclo (10 s): E4>E5:4800 E5>E6:4797 E6>E10:4797 E10>E4:4797
+I (20827) diag: heap: livre=114816 minimo=92648 maior_bloco=106496 bytes
+I (20835) diag: tempo acq_task (quadro)    479.6 ciclos/s  media    161 us  max    191 us  (max desde o boot 2458 us)
+I (20842) diag: tempo tx_scheduler         998.8 ciclos/s  media      4 us  max     13 us  (max desde o boot 2791 us)
+I (20855) diag: tempo net_tx_task           10.9 ciclos/s  media   6882 us  max  10314 us  (max desde o boot 10314 us)
+I (20863) diag: tempo conn_manager          10.0 ciclos/s  media   1011 us  max  24469 us  (max desde o boot 24469 us)
+I (20873) diag: tempo cmd_server             9.8 ciclos/s  media     26 us  max     61 us  (max desde o boot 61 us)
+I (20883) diag: tempo supervisor             1.0 ciclos/s  media  17315 us  max 172537 us  (max desde o boot 172537 us)
+I (20897) diag: CPU nucleo 0: 15.3 % ocupado (janela de 10.0 s)
+I (20900) diag: CPU nucleo 1: 14.8 % ocupado (janela de 10.0 s)
+I (20905) diag: CPU por tarefa: tx_scheduler=1.7% net_tx_task=2.2% cmd_server=1.0% acq_task=13.1% conn_manager=0.9% wifi=5.4%
+I (20918) diag: vTaskGetRunTimeStats (tarefa, tempo em us, % desde o boot):
+supervisor     	206329		1%
+IDLE1          	17392386		85%
+IDLE0          	17266108		84%
+cmd_server     	170400		<1%
+acq_task       	2613875		12%
+tcpip          	742075		3%
+console        	3280		<1%
+eco            	10902		<1%
+tx_scheduler   	329303		1%
+conn_manager   	140760		<1%
+net_tx_task    	349588		1%
+Tmr Svc        	130		<1%
+ipc1           	73261		<1%
+esp_timer      	28500		<1%
+wifi           	1331641		6%
+sys_evt        	8451		<1%
+ipc0           	7987		<1%
+
+I (20927) conn: M2: 1.4 pacotes/s enviados, 0 descartes no periodo (99/2: 0 no total)
+I (20974) conn: M3: 11.0 pacotes/s enviados, 0 descartes no periodo (99/2: 0 no total)
+I (20982) conn: M4: 11.0 pacotes/s enviados, 0 descartes no periodo (99/2: 0 no total)
+W (22728) conn: M2 desconectado (receptor perdido: 3 s sem pacotes): enviados=34 recebidos=0 descartes 99/1=0 1/1=0 99/2=0 100/12=0
+I (23327) conn: M2 conectado a 10.200.246.188:5200
+
+I (33835) console: > adc
+I (33836) console: resumo do ADC a cada 1 s: ligado ('adc' desliga)
+W (34728) conn: M2 desconectado (receptor perdido: 3 s sem pacotes): enviados=34 recebidos=0 descartes 99/1=0 1/1=0 99/2=0 100/12=0
+I (34836) console: adc: GPIO36 IA min=1657 max=1720 media=1687 rms=5.3 mV | GPIO35 VREF min=1487 max=1850 media=1684 rms=25.9 mV | IA-VREF rms=26.6 mV (~1.6 A no primario, sem calibracao)
+I (35426) conn: M2 conectado a 10.200.246.188:5200
+I (35842) console: adc: GPIO36 IA min=1649 max=1720 media=1687 rms=5.4 mV | GPIO35 VREF min=1472 max=1846 media=1684 rms=26.1 mV | IA-VREF rms=26.8 mV (~1.6 A no primario, sem calibracao)
+I (36848) console: adc: GPIO36 IA min=1652 max=1720 media=1687 rms=5.4 mV | GPIO35 VREF min=1494 max=1848 media=1684 rms=26.2 mV | IA-VREF rms=26.9 mV (~1.6 A no primario, sem calibracao)
+I (37854) console: adc: GPIO36 IA min=1654 max=1721 media=1687 rms=5.3 mV | GPIO35 VREF min=1492 max=1861 media=1684 rms=25.5 mV | IA-VREF rms=26.2 mV (~1.6 A no primario, sem calibracao)
+W (38528) conn: M2 desconectado (receptor perdido: 3 s sem pacotes): enviados=34 recebidos=0 descartes 99/1=0 1/1=0 99/2=0 100/12=0
+I (38860) console: adc: GPIO36 IA min=1657 max=1719 media=1687 rms=5.3 mV | GPIO35 VREF min=1497 max=1898 media=1684 rms=25.3 mV | IA-VREF rms=26.0 mV (~1.6 A no primario, sem calibracao)
+I (39327) conn: M2 conectado a 10.200.246.188:5200
+I (39866) console: adc: GPIO36 IA min=1652 max=1720 media=1687 rms=5.4 mV | GPIO35 VREF min=1496 max=1864 media=1684 rms=26.2 mV | IA-VREF rms=26.8 mV (~1.6 A no primario, sem calibracao)
+
