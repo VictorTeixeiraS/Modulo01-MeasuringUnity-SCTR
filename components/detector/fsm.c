@@ -1,5 +1,5 @@
 /*
- * fsm.c - maquina de estados da MU (tabela da secao 5 do CLAUDE.md).
+ * fsm.c - maquina de estados da MU.
  */
 #include "fsm.h"
 

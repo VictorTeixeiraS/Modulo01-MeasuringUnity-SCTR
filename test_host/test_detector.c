@@ -1,5 +1,5 @@
 /*
- * test_detector.c - detector de degraus (CLAUDE.md, secao 4) com RMS dado quadro a quadro.
+ * test_detector.c - detector de degraus com RMS dado quadro a quadro.
  * Os tempos com sinal real (fase, janela de 80 pontos) estao em test_ciclo.c.
  */
 #include "detector.h"
@@ -26,7 +26,7 @@ static det_resultado_t quadro(float i_rms)
     return avalia_evento(&g_d, &g_p, i_rms, false, g_t);
 }
 
-static void parametros_do_claude_md(void)
+static void parametros_calculados(void)
 {
     det_param_t p = detector_param_padrao(7.5f);
     VERIFICA_PERTO(p.limiar_a, 7.5f, 1e-6);
@@ -106,7 +106,7 @@ static void transitorio_estabiliza_abaixo_de_0_9_l(void)
 
 static void transitorio_faixa_de_histerese_nao_conta_nem_zera(void)
 {
-    /* Decisao (CLAUDE.md secao 4): N quadros acima de L nao precisam ser seguidos */
+    /* Decisao: N quadros acima de L nao precisam ser seguidos */
     comeca(10.0f);
     (void)quadro(30.0f);                        /* entra */
     (void)quadro(30.0f);                        /* 1 */
@@ -150,7 +150,7 @@ static void evento_sai_com_m_8_quadros_estaveis(void)
 
 static void evento_qualquer_quadro_acima_de_0_9_l_zera_a_contagem(void)
 {
-    /* Decisao (CLAUDE.md secao 4) */
+    /* Decisao: N quadros acima de L nao precisam ser seguidos */
     ate_evento();
     for (int i = 0; i < 7; i++) {
         (void)quadro(11.0f);
@@ -244,7 +244,7 @@ static void traducao_para_a_maquina(void)
 
 int main(void)
 {
-    RODA(parametros_do_claude_md);
+    RODA(parametros_calculados);
     RODA(primeiro_quadro_fixa_a_referencia);
     RODA(referencia_lenta_so_em_normal);
     RODA(degrau_entra_em_transitorio_e_confirma_com_n_4);

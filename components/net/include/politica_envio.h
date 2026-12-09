@@ -4,7 +4,7 @@
  * Usado pelo tx_scheduler (Core 1) para decidir, a cada 1 ms, para quais
  * conexoes o pacote do modo atual deve sair. Sem lock, sem malloc.
  *
- * Regra do contrato desde 29/11/2026 (CLAUDE.md, secao 7): no modo evento, 99/2 a
+ * Regra do contrato desde 29/11/2026: no modo evento, 99/2 a
  * cada 1 ms para a 5200 e a cada 10 ms para a 5300 e a 5400 (MU_EVENTO_TAXA_POR_DESTINO,
  * ligada por padrao). Ver docs/taxa_99_2_por_destino.md.
  */

@@ -1,5 +1,5 @@
 /*
- * fsm.h - maquina de estados da MU (CLAUDE.md, secao 5).
+ * fsm.h - maquina de estados da MU.
  * C puro. As tarefas geram eventos; so fsm_processa muda o estado.
  *
  * Condicoes que chegam a qualquer momento (link, habilitado, referencia pronta)

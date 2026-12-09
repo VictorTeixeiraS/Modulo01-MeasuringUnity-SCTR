@@ -75,7 +75,7 @@ As credenciais do Wi-Fi e os IPs ficam no `sdkconfig` local, que **não vai para
 
 ### Modos de teste (firmware único)
 
-Um só firmware atende a todos os testes de bancada. O gerador sintético, o degrau periódico e a posição do degrau no quadro são escolhidos **em tempo de execução**, por comandos digitados no `idf.py monitor` (UART0), e ficam na NVS. O receptor lento é só do lado do PC (`tools/receptor_lento.py`). A única variante de compilação que sobrou é o teste de travamento do watchdog (T7, `tools/vazao/teste_watchdog.cfg`); o eco na porta 5900 continua como opção do menu (seção 11 do `CLAUDE.md`).
+Um só firmware atende a todos os testes de bancada. O gerador sintético, o degrau periódico e a posição do degrau no quadro são escolhidos **em tempo de execução**, por comandos digitados no `idf.py monitor` (UART0), e ficam na NVS. O receptor lento é só do lado do PC (`tools/receptor_lento.py`). A única variante de compilação que sobrou é o teste de travamento do watchdog (T7, `tools/vazao/teste_watchdog.cfg`); o eco na porta 5900 continua como opção do menu.
 
 | Comando | Efeito |
 |---|---|
@@ -159,7 +159,7 @@ Com o simulador rodando, comandos no console: `mu 3 f51 2.0`, `simultaneo f50 mu
 
 ### Decisões de implementação
 
-As notas da F2 e da F5 foram confirmadas em 29/11/2026 e passaram para o `CLAUDE.md`, seção 12 (E7/E8 → E10, `seq` único, `1/1` dos receptores, `100/10` comandos 1 e 2 reservados, faixas do `100/11`, log das transições, `seq`/`ts` na `net_tx_task`, prazo no `tx_scheduler`, gerador sintético, erro do ADC sem reinício). A taxa do `99/2` por destino é regra do contrato (`docs/taxa_99_2_por_destino.md`).
+As notas da F2 e da F5 foram confirmadas em 29/11/2026, seção 12 (E7/E8 → E10, `seq` único, `1/1` dos receptores, `100/10` comandos 1 e 2 reservados, faixas do `100/11`, log das transições, `seq`/`ts` na `net_tx_task`, prazo no `tx_scheduler`, gerador sintético, erro do ADC sem reinício). A taxa do `99/2` por destino é regra do contrato (`docs/taxa_99_2_por_destino.md`).
 
 ### Medição de tempo e de CPU (preparação da F7)
 

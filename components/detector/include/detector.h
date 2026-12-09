@@ -1,5 +1,5 @@
 /*
- * detector.h - detector de degraus de corrente (CLAUDE.md, secao 4).
+ * detector.h - detector de degraus de corrente.
  * C puro. Compara o RMS com uma referencia lenta, nunca quadro com quadro.
  *
  *   dI = |I_RMS - I_ref|;  I_ref += alfa (I_RMS - I_ref) so em modo normal
@@ -9,7 +9,7 @@
  *   Evento      -> Normal:      dI < 0,9 L por M quadros seguidos, ou 100/10 com
  *                               comando 0, ou 2 s em evento; ao voltar, I_ref = I_RMS
  *
- * Decisoes (CLAUDE.md, secao 4; batem com avalia_evento do relatorio):
+ * Decisoes:
  *   - Transitorio: os N quadros acima de L nao precisam ser seguidos; um quadro na
  *     faixa de histerese (0,9 L <= dI <= L) nao conta nem cancela.
  *   - Evento: qualquer quadro com dI >= 0,9 L zera a contagem dos M quadros.
@@ -76,7 +76,7 @@ typedef struct {
     int64_t      ts_deteccao_ms;    /* valido em transitorio e evento */
 } det_resultado_t;
 
-/* Parametros do CLAUDE.md com o limiar dado (A) */
+/* Parametros do com o limiar dado (A) */
 det_param_t detector_param_padrao(float limiar_a);
 
 /* I_ref so e fixado no primeiro RMS valido (avalia_evento) */

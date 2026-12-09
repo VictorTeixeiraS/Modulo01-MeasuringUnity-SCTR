@@ -1,5 +1,5 @@
 /*
- * proto.h - Contrato de Pacotes v1.1 (CLAUDE.md, secao 7). Nao alterar o contrato.
+ * proto.h - Contrato de Pacotes v1.1. Nao alterar o contrato.
  * C puro. Montagem com snprintf em buffer fixo; leitura com cJSON.
  */
 #ifndef PROTO_H

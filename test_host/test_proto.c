@@ -37,7 +37,6 @@ static void monta_1_1(void)
     VERIFICA(strcmp(buf, esperado) == 0);
 }
 
-/* Mesmo exemplo de 99/1 do CLAUDE.md (secao 7) */
 static void monta_99_1_exemplo_do_contrato(void)
 {
     char buf[PROTO_MAX_LINHA];

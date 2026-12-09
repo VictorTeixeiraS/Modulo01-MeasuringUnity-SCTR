@@ -2,11 +2,11 @@
  * dsp.h - decimacao, remocao do offset, RMS de 1 ciclo e harmonicas por Goertzel.
  * C puro: sem includes do ESP-IDF ou do FreeRTOS. Testado em test_host/test_dsp.c.
  *
- * Cadeia por quadro (CLAUDE.md, secao 3):
+ * Cadeia por quadro:
  *   40 amostras brutas por canal (mV, 19.200 Hz)
  *     -> media de 4 (4.800 Hz): 10 pontos por canal
  *     -> ia - referencia: media do GPIO 35 no quadro, suavizada por EMA lenta
- *        (DSP_ALFA_REF); antes era subtraida amostra por amostra (CLAUDE.md, 12.12)
+ *        (DSP_ALFA_REF); antes era subtraida amostra por amostra
  *     -> corrente no primario: (mV / 33 ohm) x 2000
  *     -> janela circular de 80 pontos (1 ciclo de 60 Hz)
  *     -> RMS e harmonicas k = 1..4; calibracao I = ganho x RMS + offset

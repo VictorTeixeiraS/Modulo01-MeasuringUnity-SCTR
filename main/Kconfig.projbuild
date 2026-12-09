@@ -81,7 +81,7 @@ menu "MU Configuration"
             help
                 Nome ou IP. Pode ser o roteador ou um PC da bancada se nao houver internet.
                 Para medir latencia pelo campo ts, a placa e o PC precisam usar o mesmo
-                servidor NTP local (ver CLAUDE.md, secao 11).
+                servidor NTP local.
 
     endmenu
 

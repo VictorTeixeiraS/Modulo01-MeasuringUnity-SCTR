@@ -252,7 +252,7 @@ static void envia_com_lock(net_conn_t *c, tx_conn_t *t)
         }
         if (t->meas_no_lote) {
             t->meas_no_lote = false;
-            diag_meas_desce(s_meas_ts_det);   /* CLAUDE.md: logo antes do send() do primeiro 99/2 na 5200 */
+            diag_meas_desce(s_meas_ts_det);   /* logo antes do send() do primeiro 99/2 na 5200 */
         }
         ssize_t r = send(c->sock, t->pend + t->pend_off, t->pend_len - t->pend_off, MSG_DONTWAIT);
         if (r > 0) {
